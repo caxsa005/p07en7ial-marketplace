@@ -72,7 +72,6 @@
         font-size: 14px;
       }
 
-      /* Espresso Theme */
       html.p07-dark #p07-search-bar-wrap {
         background: #1A0F0A !important;
         border-bottom: 1px solid #3D271C !important;
@@ -93,7 +92,6 @@
         color: #EFE8E0 !important;
       }
 
-      /* Minimal Dark (Material 3) Theme */
       html.p07-m3 #p07-search-bar-wrap {
         background: #141414 !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
@@ -118,16 +116,17 @@
   }
 
   function findProductCards() {
-    // Identify storefront product cards via their action buttons ("Summon", "Reserve", "Inquire", etc.)
     const cards = new Set();
-    document.querySelectorAll("button").forEach((btn) => {
+    const buttons = document.querySelectorAll("button");
+    for (let i = 0; i < buttons.length; i++) {
+      const btn = buttons[i];
       if (
         btn.closest("#p07-bag-drawer") ||
         btn.closest("#p07-visitor-ai-box") ||
         btn.closest("#p07-search-bar-wrap") ||
         btn.closest("#p07-delivery-bar")
       ) {
-        return;
+        continue;
       }
       const t = (btn.textContent || "").trim().toLowerCase();
       if (t.includes("summon") || t.includes("reserve") || t.includes("inquire") || t.includes("acquire")) {
@@ -142,7 +141,7 @@
           card = card.parentElement;
         }
       }
-    });
+    }
     return Array.from(cards);
   }
 
@@ -158,30 +157,38 @@
     return `${domText} ${matchedProduct.title} ${matchedProduct.category || ""} ${matchedProduct.description || ""} ${colorsText} ${sizesText} ${matchedProduct.price || ""}`.toLowerCase();
   }
 
+  function setCountLabel(text) {
+    const countEl = document.getElementById("p07-search-count");
+    if (countEl && countEl.textContent !== text) {
+      countEl.textContent = text;
+    }
+  }
+
   function filterCatalog(rawQuery) {
     const query = rawQuery.trim().toLowerCase();
     const clearBtn = document.getElementById("p07-search-clear");
-    const countEl = document.getElementById("p07-search-count");
     const emptyEl = document.getElementById("p07-search-empty");
 
-    if (clearBtn) clearBtn.style.display = query ? "inline-flex" : "none";
+    const nextClearDisplay = query ? "inline-flex" : "none";
+    if (clearBtn && clearBtn.style.display !== nextClearDisplay) {
+      clearBtn.style.display = nextClearDisplay;
+    }
 
     const cards = findProductCards();
     if (!cards.length) {
-      if (countEl) countEl.textContent = "";
+      setCountLabel("");
       return;
     }
 
     if (!query) {
       cards.forEach((c) => {
-        if ("p07OrigDisplay" in c.dataset) {
-          c.style.display = c.dataset.p07OrigDisplay;
-        } else {
-          c.style.display = "";
+        const targetDisplay = "p07OrigDisplay" in c.dataset ? c.dataset.p07OrigDisplay : "";
+        if (c.style.display !== targetDisplay) {
+          c.style.display = targetDisplay;
         }
       });
-      if (countEl) countEl.textContent = `${cards.length} pieces`;
-      if (emptyEl) emptyEl.style.display = "none";
+      setCountLabel(`${cards.length} ${cards.length === 1 ? "piece" : "pieces"}`);
+      if (emptyEl && emptyEl.style.display !== "none") emptyEl.style.display = "none";
       return;
     }
 
@@ -194,13 +201,14 @@
       }
       const haystack = buildSearchIndexForCard(card);
       const isMatch = terms.every((term) => haystack.includes(term));
-      card.style.display = isMatch ? card.dataset.p07OrigDisplay : "none";
+      const nextDisplay = isMatch ? card.dataset.p07OrigDisplay : "none";
+      if (card.style.display !== nextDisplay) {
+        card.style.display = nextDisplay;
+      }
       if (isMatch) visibleCount++;
     });
 
-    if (countEl) {
-      countEl.textContent = `${visibleCount} ${visibleCount === 1 ? "piece" : "pieces"}`;
-    }
+    setCountLabel(`${visibleCount} ${visibleCount === 1 ? "piece" : "pieces"}`);
 
     if (emptyEl) {
       if (visibleCount === 0) {
@@ -218,7 +226,7 @@
             filterCatalog("");
           };
         }
-      } else {
+      } else if (emptyEl.style.display !== "none") {
         emptyEl.style.display = "none";
       }
     }
@@ -228,7 +236,10 @@
     const wrap = document.getElementById("p07-search-bar-wrap");
     if (!wrap) return;
     const studioOpen = window.P07IsStudioUnlocked ? window.P07IsStudioUnlocked() : false;
-    wrap.style.display = studioOpen ? "none" : "flex";
+    const targetDisplay = studioOpen ? "none" : "flex";
+    if (wrap.style.display !== targetDisplay) {
+      wrap.style.display = targetDisplay;
+    }
   }
 
   async function initSearchTab() {
@@ -306,13 +317,20 @@
     filterCatalog("");
     syncSearchVisibilityWithStudio();
 
+    let scheduled = false;
     new MutationObserver(() => {
-      syncSearchVisibilityWithStudio();
-      if (!inputEl.value.trim()) {
-        const cards = findProductCards();
-        const countEl = document.getElementById("p07-search-count");
-        if (countEl && cards.length) countEl.textContent = `${cards.length} pieces`;
-      }
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        syncSearchVisibilityWithStudio();
+        if (!inputEl.value.trim()) {
+          const cards = findProductCards();
+          if (cards.length) {
+            setCountLabel(`${cards.length} ${cards.length === 1 ? "piece" : "pieces"}`);
+          }
+        }
+      });
     }).observe(document.body, { childList: true, subtree: true });
   }
 
