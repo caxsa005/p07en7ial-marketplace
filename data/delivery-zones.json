@@ -1,0 +1,139 @@
+[
+  {
+    "name": "Nairobi CBD",
+    "keywords": [
+      "nairobi central",
+      "cbd",
+      "upper hill",
+      "ngara"
+    ],
+    "fee": "KES 250",
+    "eta": "Same-Day (2–4 hrs)"
+  },
+  {
+    "name": "Westlands / Kilimani / Lavington",
+    "keywords": [
+      "westlands",
+      "kilimani",
+      "kileleshwa",
+      "lavington",
+      "parklands",
+      "hurlingham"
+    ],
+    "fee": "KES 300",
+    "eta": "Same-Day (2–4 hrs)"
+  },
+  {
+    "name": "Kasarani / Roysambu / Thika Rd",
+    "keywords": [
+      "kasarani",
+      "roysambu",
+      "kahawa",
+      "zimmerman",
+      "garden estate",
+      "muthaiga",
+      "thika road"
+    ],
+    "fee": "KES 350",
+    "eta": "Same-Day (3–5 hrs)"
+  },
+  {
+    "name": "Eastlands / Kariobangi / Embakasi",
+    "keywords": [
+      "kariobangi",
+      "buruburu",
+      "donholm",
+      "umoja",
+      "embakasi",
+      "komarock",
+      "kayole"
+    ],
+    "fee": "KES 350",
+    "eta": "Same-Day (3–5 hrs)"
+  },
+  {
+    "name": "South B / South C / Mombasa Rd",
+    "keywords": [
+      "south b",
+      "south c",
+      "langata",
+      "lang'ata",
+      "syokimau",
+      "mlolongo",
+      "imara daima"
+    ],
+    "fee": "KES 350",
+    "eta": "Same-Day (3–5 hrs)"
+  },
+  {
+    "name": "Karen / Runda / Gigiri",
+    "keywords": [
+      "karen",
+      "runda",
+      "gigiri",
+      "rosslyn",
+      "kiserian"
+    ],
+    "fee": "KES 450",
+    "eta": "Same-Day (3–5 hrs)"
+  },
+  {
+    "name": "Nairobi Metro (General)",
+    "keywords": [
+      "nairobi"
+    ],
+    "fee": "KES 350",
+    "eta": "Same-Day Delivery"
+  },
+  {
+    "name": "Kiambu / Thika / Ruiru",
+    "keywords": [
+      "kiambu",
+      "thika",
+      "ruiru",
+      "juja",
+      "kikuyu",
+      "limuru"
+    ],
+    "fee": "KES 450",
+    "eta": "Same-Day / Next-Day"
+  },
+  {
+    "name": "Mombasa",
+    "keywords": [
+      "mombasa",
+      "nyali",
+      "bamburi",
+      "likoni",
+      "changamwe"
+    ],
+    "fee": "KES 600",
+    "eta": "Next-Day Courier"
+  },
+  {
+    "name": "Kisumu",
+    "keywords": [
+      "kisumu"
+    ],
+    "fee": "KES 600",
+    "eta": "Next-Day Courier"
+  },
+  {
+    "name": "Nakuru / Naivasha",
+    "keywords": [
+      "nakuru",
+      "naivasha"
+    ],
+    "fee": "KES 500",
+    "eta": "Next-Day Courier"
+  },
+  {
+    "name": "Eldoret",
+    "keywords": [
+      "eldoret",
+      "uasin gishu"
+    ],
+    "fee": "KES 600",
+    "eta": "Next-Day Courier"
+  }
+]

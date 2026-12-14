@@ -197,6 +197,41 @@ app.post('/api/reservations/:id/confirm', (req, res) => {
   res.json({ ok: true, products: db.products, reservations: db.reservations });
 });
 
+
+// --- Delivery Zones Admin & Public API ---
+const DELIVERY_ZONES_FILE = process.cwd() + '/data/delivery-zones.json';
+
+function readDeliveryZones() {
+  if (process.env.DELIVERY_ZONES_JSON) {
+    try { return JSON.parse(process.env.DELIVERY_ZONES_JSON); } catch (e) {}
+  }
+  try {
+    return JSON.parse(fs.readFileSync(DELIVERY_ZONES_FILE, 'utf8'));
+  } catch (e) {
+    return [];
+  }
+}
+
+app.get('/api/delivery-zones', (req, res) => {
+  res.json(readDeliveryZones());
+});
+
+app.post('/api/delivery-zones', express.json(), (req, res) => {
+  const expectedPass = process.env.ADMIN_PASSWORD || 'p07en7ial2026';
+  const providedPass = req.headers['x-admin-password'] || (req.body && req.body.password);
+  if (providedPass !== expectedPass) {
+    return res.status(401).json({ error: 'Invalid admin password' });
+  }
+  const zones = req.body && req.body.zones;
+  if (!Array.isArray(zones)) {
+    return res.status(400).json({ error: 'Invalid zones payload' });
+  }
+  fs.mkdirSync(process.cwd() + '/data', { recursive: true });
+  fs.writeFileSync(DELIVERY_ZONES_FILE, JSON.stringify(zones, null, 2));
+  res.json({ ok: true, zones });
+});
+// -----------------------------------------
+
 app.listen(PORT, () => {
   console.log(`P07EN7IAL Atelier & Marketplace running at http://localhost:${PORT}`);
 });
