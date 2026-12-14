@@ -1009,6 +1009,152 @@ html.p07-dark .hero-3d-suit {
   new MutationObserver(scheduleHide).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+
+<style id="p07-studio-low-glare">
+  /* Sand (Light) Theme: replace bright white/cream Studio surfaces with matte low-glare taupe-sand */
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="bg-white"],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="bg-stone-50"],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="bg-neutral-50"],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="bg-amber-50"],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="card"],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="panel"],
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] [class*="modal"],
+  html:not(.p07-dark):not(.p07-m3) #p07-studio-delivery-panel,
+  html:not(.p07-dark):not(.p07-m3) #p07-studio-ai-panel,
+  html:not(.p07-dark):not(.p07-m3) #p07-bulk-uploader-card {
+    background: #CFC2AE !important;
+    background-color: #CFC2AE !important;
+    border-color: #B5A48B !important;
+    color: #24150E !important;
+  }
+
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] input:not([type="color"]):not([type="file"]),
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] select,
+  html:not(.p07-dark):not(.p07-m3) [data-p07-studio-window] textarea,
+  html:not(.p07-dark):not(.p07-m3) #p07-studio-delivery-panel input,
+  html:not(.p07-dark):not(.p07-m3) #p07-studio-ai-panel input,
+  html:not(.p07-dark):not(.p07-m3) #p07-bulk-uploader-card input,
+  html:not(.p07-dark):not(.p07-m3) #p07-bulk-uploader-card select {
+    background: #D8CCB9 !important;
+    background-color: #D8CCB9 !important;
+    border-color: #B09E84 !important;
+    color: #24150E !important;
+  }
+
+  html:not(.p07-dark):not(.p07-m3) #p07-bulk-dropzone,
+  html:not(.p07-dark):not(.p07-m3) #p07-mgr-chat-logs > div,
+  html:not(.p07-dark):not(.p07-m3) #p07-mgr-visitor-logs > div,
+  html:not(.p07-dark):not(.p07-m3) #p07-mgr-garment-preview {
+    background: #C4B59E !important;
+    background-color: #C4B59E !important;
+    border-color: #A8967B !important;
+    color: #24150E !important;
+  }
+
+  /* Espresso Dark Theme: eliminate all white/cream Studio panels across all windows */
+  html.p07-dark [data-p07-studio-window],
+  html.p07-dark [data-p07-studio-window] div:not([data-color-swatch]),
+  html.p07-dark [data-p07-studio-window] section,
+  html.p07-dark [data-p07-studio-window] form,
+  html.p07-dark #p07-studio-delivery-panel,
+  html.p07-dark #p07-studio-ai-panel,
+  html.p07-dark #p07-bulk-uploader-card {
+    background-color: #22140D !important;
+    border-color: #462D20 !important;
+    color: #EFE8E0 !important;
+  }
+
+  html.p07-dark #p07-mgr-chat-logs > div,
+  html.p07-dark #p07-mgr-visitor-logs > div,
+  html.p07-dark #p07-mgr-garment-preview,
+  html.p07-dark #p07-bulk-dropzone {
+    background: #2C1B12 !important;
+    background-color: #2C1B12 !important;
+    border-color: #4E3224 !important;
+    color: #EFE8E0 !important;
+  }
+
+  /* Material 3 Minimal Dark Theme: eliminate all white/cream Studio panels across all windows */
+  html.p07-m3 [data-p07-studio-window],
+  html.p07-m3 [data-p07-studio-window] div:not([data-color-swatch]),
+  html.p07-m3 [data-p07-studio-window] section,
+  html.p07-m3 [data-p07-studio-window] form,
+  html.p07-m3 #p07-studio-delivery-panel,
+  html.p07-m3 #p07-studio-ai-panel,
+  html.p07-m3 #p07-bulk-uploader-card {
+    background-color: #181818 !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ECE6E1 !important;
+  }
+
+  html.p07-m3 #p07-mgr-chat-logs > div,
+  html.p07-m3 #p07-mgr-visitor-logs > div,
+  html.p07-m3 #p07-mgr-garment-preview,
+  html.p07-m3 #p07-bulk-dropzone {
+    background: #202020 !important;
+    background-color: #202020 !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: #ECE6E1 !important;
+  }
+</style>
+<script>
+(function () {
+  function softenStudioWindows() {
+    const viewStoreBtn = Array.from(document.querySelectorAll('button')).find((b) =>
+      (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
+    );
+    if (!viewStoreBtn) return;
+
+    const studioRoot =
+      viewStoreBtn.closest('section') ||
+      viewStoreBtn.parentElement?.parentElement?.parentElement ||
+      viewStoreBtn.parentElement?.parentElement;
+    if (!studioRoot) return;
+
+    studioRoot.setAttribute('data-p07-studio-window', '1');
+    if (studioRoot.parentElement && studioRoot.parentElement !== document.body) {
+      studioRoot.parentElement.setAttribute('data-p07-studio-window', '1');
+    }
+
+    const isDark = document.documentElement.classList.contains('p07-dark');
+    const isM3 = document.documentElement.classList.contains('p07-m3');
+
+    studioRoot.querySelectorAll('div, section, article, aside, form, table, tr, td, th, ul, li').forEach((el) => {
+      if (el.closest('canvas') || el.tagName === 'IMG' || el.tagName === 'CANVAS') return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.width <= 30 && rect.height > 0 && rect.height <= 30) {
+        el.setAttribute('data-color-swatch', '1');
+        return;
+      }
+      const bg = getComputedStyle(el).backgroundColor;
+      const m = bg && bg.match(/rgba?((d+),s*(d+),s*(d+)(?:,s*([d.]+))?)/);
+      if (!m) return;
+      const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+      if (alpha === 0) return;
+      const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+      if (isDark) {
+        if (r > 65 || g > 50 || b > 40) {
+          el.style.setProperty('background-color', '#22140D', 'important');
+          el.style.setProperty('color', '#EFE8E0', 'important');
+        }
+      } else if (isM3) {
+        if (r > 55 || g > 55 || b > 55) {
+          el.style.setProperty('background-color', '#181818', 'important');
+          el.style.setProperty('color', '#ECE6E1', 'important');
+        }
+      } else if (r > 215 && g > 205 && b > 190) {
+        el.style.setProperty('background-color', '#CFC2AE', 'important');
+        el.style.setProperty('color', '#24150E', 'important');
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', softenStudioWindows);
+  document.addEventListener('click', () => setTimeout(softenStudioWindows, 40));
+  new MutationObserver(softenStudioWindows).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </head>
 <body>
 

@@ -82,7 +82,7 @@
 
     const card = document.createElement("div");
     card.id = "p07-bulk-uploader-card";
-    card.style.cssText = "background:#EFE9DE;border:1px solid #DCD1BF;border-radius:24px;padding:22px;margin-bottom:20px;color:#321E14;font-family:system-ui,-apple-system,sans-serif;";
+    card.style.cssText = "background:#CFC2AE;border:1px solid #DCD1BF;border-radius:24px;padding:22px;margin-bottom:20px;color:#321E14;font-family:system-ui,-apple-system,sans-serif;";
 
     const categoryOptionsHTML =
       categorySelect && categorySelect.tagName === "SELECT"
@@ -92,34 +92,34 @@
     card.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <h3 style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:500;">Bulk Upload</h3>
-        <label for="p07-bulk-file-input" style="background:#321E14;color:#F4EFE6;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">
+        <label for="p07-bulk-file-input" style="background:#321E14;color:#D8CCB9;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">
           + Select Photos
         </label>
         <input id="p07-bulk-file-input" type="file" accept="image/*" multiple style="display:none;" />
       </div>
 
-      <div id="p07-bulk-dropzone" style="border:1.5px dashed #B9A78C;background:#F4EFE6;border-radius:16px;padding:16px;text-align:center;cursor:pointer;margin-bottom:14px;font-size:12px;font-weight:600;">
+      <div id="p07-bulk-dropzone" style="border:1.5px dashed #B9A78C;background:#D8CCB9;border-radius:16px;padding:16px;text-align:center;cursor:pointer;margin-bottom:14px;font-size:12px;font-weight:600;">
         Drop photos here or click "+ Select Photos"
       </div>
 
       <div id="p07-bulk-workspace" style="display:none;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:12px;border-radius:14px;background:#F4EFE6;border:1px solid #DCD1BF;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:12px;border-radius:14px;background:#D8CCB9;border:1px solid #DCD1BF;margin-bottom:12px;">
           <select id="p07-bulk-def-cat" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;">${categoryOptionsHTML}</select>
           <input id="p07-bulk-def-price" type="number" placeholder="Price" value="${priceInput ? priceInput.value || 15000 : 15000}" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
           <input id="p07-bulk-def-stock" type="number" placeholder="Qty" value="${stockInput ? stockInput.value || 3 : 3}" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
           <input id="p07-bulk-def-colors" type="text" placeholder="Colors" value="${colorsInput ? colorsInput.value || "Sand Beige:#D8C3A5, Chocolate:#3B2418" : "Sand Beige:#D8C3A5, Chocolate:#3B2418"}" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
           <input id="p07-bulk-def-desc" type="text" placeholder="Default description" style="grid-column:1 / -1;background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
           <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-            <button id="p07-bulk-apply-all" type="button" style="background:#F4EFE6;color:#321E14;border:1px solid #321E14;border-radius:999px;padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Apply Defaults</button>
-            <button id="p07-bulk-ai-desc" type="button" style="background:#321E14;color:#F4EFE6;border:none;border-radius:999px;padding:8px 16px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">✦ AI Descriptions</button>
+            <button id="p07-bulk-apply-all" type="button" style="background:#D8CCB9;color:#321E14;border:1px solid #321E14;border-radius:999px;padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Apply Defaults</button>
+            <button id="p07-bulk-ai-desc" type="button" style="background:#321E14;color:#D8CCB9;border:none;border-radius:999px;padding:8px 16px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">✦ AI Descriptions</button>
           </div>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <div id="p07-bulk-summary" style="font-size:12px;font-weight:700;">0 items</div>
           <div style="display:flex;gap:8px;">
-            <button id="p07-bulk-clear" type="button" style="background:#F4EFE6;color:#321E14;border:1px solid #D4C5AE;border-radius:999px;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Clear</button>
-            <button id="p07-bulk-start" type="button" style="background:#321E14;color:#F4EFE6;border:none;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Publish All</button>
+            <button id="p07-bulk-clear" type="button" style="background:#D8CCB9;color:#321E14;border:1px solid #D4C5AE;border-radius:999px;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Clear</button>
+            <button id="p07-bulk-start" type="button" style="background:#321E14;color:#D8CCB9;border:none;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Publish All</button>
           </div>
         </div>
 
@@ -190,7 +190,7 @@
       listEl.innerHTML = "";
       queue.forEach((item, idx) => {
         const row = document.createElement("div");
-        row.style.cssText = "padding:10px;border-radius:14px;border:1px solid #DCD1BF;background:#F4EFE6;display:flex;flex-direction:column;gap:6px;";
+        row.style.cssText = "padding:10px;border-radius:14px;border:1px solid #DCD1BF;background:#D8CCB9;display:flex;flex-direction:column;gap:6px;";
         const statusBadge =
           item.status === "done"
             ? `<span style="font-size:11px;font-weight:700;">✓</span>`
