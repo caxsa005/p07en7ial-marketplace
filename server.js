@@ -30,7 +30,7 @@ const STATE_BUCKET = 'p07-state';
 
 const defaultData = {
   settings: {
-    brandName: 'P07ENTIAL',
+    brandName: 'P07EN7IAL',
     catchphrase: 'For The Better',
     conciergeName: 'PETER PASCAL',
     conciergePhone: '0798312736',
@@ -342,6 +342,47 @@ app.post('/api/settings', async (req, res) => {
   res.json({ ok: true, settings: dbCache.settings });
 });
 
+
+// Submit multi-item customer order
+app.post('/api/reservations/batch', async (req, res) => {
+  const { customerName, customerPhone, deliveryZone, deliveryFee, notes, items } = req.body || {};
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ error: 'Bag is empty' });
+  }
+
+  const cleanItems = items.map((it) => ({
+    productId: it.productId || '',
+    title: String(it.title || 'Piece'),
+    price: Number(it.price) || 0,
+    quantity: Math.max(1, Number(it.quantity) || 1),
+    size: it.size || '',
+    color: it.color || ''
+  }));
+
+  const itemsTotal = cleanItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
+  const summaryTitle = cleanItems.map((it) => `${it.quantity}x ${it.title}${it.size ? ' (' + it.size + ')' : ''}`).join(', ');
+
+  const order = {
+    id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+    createdAt: new Date().toISOString(),
+    status: 'Pending',
+    customerName: customerName || 'Client',
+    customerPhone: customerPhone || '',
+    deliveryZone: deliveryZone || '',
+    deliveryFee: deliveryFee || '',
+    notes: notes || '',
+    productId: cleanItems[0].productId,
+    productTitle: summaryTitle,
+    quantity: cleanItems.reduce((sum, it) => sum + it.quantity, 0),
+    totalAmount: itemsTotal,
+    items: cleanItems
+  };
+
+  dbCache.reservations.unshift(order);
+  await writeDB(dbCache);
+  res.json({ ok: true, order });
+});
+
 // Submit customer reservation
 app.post('/api/reservations', async (req, res) => {
   const order = {
@@ -360,9 +401,18 @@ app.post('/api/reservations/:id/confirm', async (req, res) => {
   const order = dbCache.reservations.find((r) => r.id === req.params.id);
   if (order && order.status !== 'Confirmed') {
     order.status = 'Confirmed';
-    const prod = dbCache.products.find((p) => p.id === order.productId);
-    if (prod && prod.piecesAvailable > 0) {
-      prod.piecesAvailable -= 1;
+    if (Array.isArray(order.items) && order.items.length > 0) {
+      order.items.forEach((it) => {
+        const prod = dbCache.products.find((p) => p.id === it.productId);
+        if (prod && prod.piecesAvailable > 0) {
+          prod.piecesAvailable = Math.max(0, prod.piecesAvailable - (Number(it.quantity) || 1));
+        }
+      });
+    } else {
+      const prod = dbCache.products.find((p) => p.id === order.productId);
+      if (prod && prod.piecesAvailable > 0) {
+        prod.piecesAvailable = Math.max(0, prod.piecesAvailable - (Number(order.quantity) || 1));
+      }
     }
     await writeDB(dbCache);
   }
@@ -417,7 +467,7 @@ app.post('/api/ai/chat', async (req, res) => {
         .map((v) => `[${v.createdAt}] (${v.location || 'Unknown area'}): "${v.userMessage}"`)
         .join('\n');
 
-      const managerSystem = `You are the private Atelier Operations & Merchandising AI for P07ENTIAL ("For The Better"), an editorial fashion house in Nairobi, Kenya.
+      const managerSystem = `You are the private Atelier Operations & Merchandising AI for P07EN7IAL ("For The Better"), an editorial fashion house in Nairobi, Kenya.
 You assist the founder/manager with adding clothes to the catalog, writing luxury descriptions, pricing, and analyzing customer inquiries.
 
 CURRENT CATALOG:
@@ -446,7 +496,7 @@ Keep replies ultra-short (1–2 short sentences max). Avoid extra words.`;
 
       const rawReply = await callGemini({
         systemPrompt: managerSystem,
-        userText: message || 'Analyze this garment photo and draft a catalog entry for P07ENTIAL.',
+        userText: message || 'Analyze this garment photo and draft a catalog entry for P07EN7IAL.',
         imageBase64
       });
 
@@ -475,7 +525,7 @@ Keep replies ultra-short (1–2 short sentences max). Avoid extra words.`;
     }
 
     // Ordinary Front-End Visitor Mode (Logs go privately to Manager AI History)
-    const visitorSystem = `You are the private client concierge for P07ENTIAL ("For The Better"), a luxury fashion house in Nairobi, Kenya.
+    const visitorSystem = `You are the private client concierge for P07EN7IAL ("For The Better"), a luxury fashion house in Nairobi, Kenya.
 Reply in 1–2 short, direct sentences. Avoid extra words. Recommend pieces from the catalog below, answer questions about sizes, pricing in KES, and delivery coverage, and invite the client to click "Reserve Piece" on any item they love or contact concierge ${dbCache.settings.conciergeName} (${dbCache.settings.conciergePhone}).
 
 AVAILABLE COLLECTION:
@@ -514,7 +564,7 @@ app.post('/api/ai/describe-garment', async (req, res) => {
       return res.status(401).json({ error: 'Invalid Atelier PIN' });
     }
 
-    const prompt = `Write a refined luxury title and a 1 short sentence (max 14 words) for a P07ENTIAL ("For The Better") fashion piece.
+    const prompt = `Write a refined luxury title and a 1 short sentence (max 14 words) for a P07EN7IAL ("For The Better") fashion piece.
 Current title hint: "${title || 'Garment'}"
 Category: "${category || 'Apparel'}"
 Colors: "${colors || 'Earth tones'}"
@@ -523,7 +573,7 @@ Return ONLY valid JSON in this exact format with no markdown:
 {"title":"Refined Luxury Title","description":"1-2 sentence luxury description."}`;
 
     const raw = await callGemini({
-      systemPrompt: 'You are P07ENTIAL’s luxury fashion copywriter. Output strictly valid JSON only.',
+      systemPrompt: 'You are P07EN7IAL’s luxury fashion copywriter. Output strictly valid JSON only.',
       userText: prompt,
       imageBase64
     });
@@ -583,5 +633,5 @@ app.post('/api/page-edits', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`P07ENTIAL Atelier & Marketplace running at http://localhost:${PORT}`);
+  console.log(`P07EN7IAL Atelier & Marketplace running at http://localhost:${PORT}`);
 });

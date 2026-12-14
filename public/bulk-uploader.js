@@ -2,7 +2,7 @@
   function cleanTitleFromFilename(filename, index, fallbackPrefix) {
     const base = filename.replace(/\.[^/.]+$/, "").trim();
     if (/^(img|dsc|pxl|screenshot|whatsapp|photo|image|pic|vid|untitled|cam|snap|\d+)[\s_-]*[\d_-]*$/i.test(base) || base.length < 3) {
-      return `${fallbackPrefix || "P07ENTIAL Piece"} #${String(index + 1).padStart(2, "0")}`;
+      return `${fallbackPrefix || "P07EN7IAL Piece"} #${String(index + 1).padStart(2, "0")}`;
     }
     return base.replace(/[_-]+/g, " ").replace(/\s+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   }
@@ -82,7 +82,7 @@
 
     const card = document.createElement("div");
     card.id = "p07-bulk-uploader-card";
-    card.style.cssText = "background:#FFFFFF;border:1px solid #EAE0D0;border-radius:24px;padding:22px;margin-bottom:20px;color:#321E14;font-family:system-ui,-apple-system,sans-serif;";
+    card.style.cssText = "background:#EFE9DE;border:1px solid #DCD1BF;border-radius:24px;padding:22px;margin-bottom:20px;color:#321E14;font-family:system-ui,-apple-system,sans-serif;";
 
     const categoryOptionsHTML =
       categorySelect && categorySelect.tagName === "SELECT"
@@ -92,39 +92,39 @@
     card.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
         <h3 style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:500;">Bulk Upload</h3>
-        <label for="p07-bulk-file-input" style="background:#321E14;color:#FAF6F0;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">
+        <label for="p07-bulk-file-input" style="background:#321E14;color:#F4EFE6;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">
           + Select Photos
         </label>
         <input id="p07-bulk-file-input" type="file" accept="image/*" multiple style="display:none;" />
       </div>
 
-      <div id="p07-bulk-dropzone" style="border:1.5px dashed #CBB799;background:#FAF6F0;border-radius:16px;padding:16px;text-align:center;cursor:pointer;margin-bottom:14px;font-size:12px;font-weight:600;">
+      <div id="p07-bulk-dropzone" style="border:1.5px dashed #B9A78C;background:#F4EFE6;border-radius:16px;padding:16px;text-align:center;cursor:pointer;margin-bottom:14px;font-size:12px;font-weight:600;">
         Drop photos here or click "+ Select Photos"
       </div>
 
       <div id="p07-bulk-workspace" style="display:none;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:12px;border-radius:14px;background:#FAF6F0;border:1px solid #EAE0D0;margin-bottom:12px;">
-          <select id="p07-bulk-def-cat" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:10px;padding:8px 10px;font-size:12px;">${categoryOptionsHTML}</select>
-          <input id="p07-bulk-def-price" type="number" placeholder="Price" value="${priceInput ? priceInput.value || 15000 : 15000}" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:10px;padding:8px 10px;font-size:12px;" />
-          <input id="p07-bulk-def-stock" type="number" placeholder="Qty" value="${stockInput ? stockInput.value || 3 : 3}" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:10px;padding:8px 10px;font-size:12px;" />
-          <input id="p07-bulk-def-colors" type="text" placeholder="Colors" value="${colorsInput ? colorsInput.value || "Sand Beige:#D8C3A5, Chocolate:#3B2418" : "Sand Beige:#D8C3A5, Chocolate:#3B2418"}" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:10px;padding:8px 10px;font-size:12px;" />
-          <input id="p07-bulk-def-desc" type="text" placeholder="Default description" style="grid-column:1 / -1;background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:10px;padding:8px 10px;font-size:12px;" />
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:12px;border-radius:14px;background:#F4EFE6;border:1px solid #DCD1BF;margin-bottom:12px;">
+          <select id="p07-bulk-def-cat" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;">${categoryOptionsHTML}</select>
+          <input id="p07-bulk-def-price" type="number" placeholder="Price" value="${priceInput ? priceInput.value || 15000 : 15000}" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
+          <input id="p07-bulk-def-stock" type="number" placeholder="Qty" value="${stockInput ? stockInput.value || 3 : 3}" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
+          <input id="p07-bulk-def-colors" type="text" placeholder="Colors" value="${colorsInput ? colorsInput.value || "Sand Beige:#D8C3A5, Chocolate:#3B2418" : "Sand Beige:#D8C3A5, Chocolate:#3B2418"}" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
+          <input id="p07-bulk-def-desc" type="text" placeholder="Default description" style="grid-column:1 / -1;background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:10px;padding:8px 10px;font-size:12px;" />
           <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-            <button id="p07-bulk-apply-all" type="button" style="background:#FAF6F0;color:#321E14;border:1px solid #321E14;border-radius:999px;padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Apply Defaults</button>
-            <button id="p07-bulk-ai-desc" type="button" style="background:#321E14;color:#FAF6F0;border:none;border-radius:999px;padding:8px 16px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">✦ AI Descriptions</button>
+            <button id="p07-bulk-apply-all" type="button" style="background:#F4EFE6;color:#321E14;border:1px solid #321E14;border-radius:999px;padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Apply Defaults</button>
+            <button id="p07-bulk-ai-desc" type="button" style="background:#321E14;color:#F4EFE6;border:none;border-radius:999px;padding:8px 16px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">✦ AI Descriptions</button>
           </div>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <div id="p07-bulk-summary" style="font-size:12px;font-weight:700;">0 items</div>
           <div style="display:flex;gap:8px;">
-            <button id="p07-bulk-clear" type="button" style="background:#FAF6F0;color:#321E14;border:1px solid #D8C3A5;border-radius:999px;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Clear</button>
-            <button id="p07-bulk-start" type="button" style="background:#321E14;color:#FAF6F0;border:none;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Publish All</button>
+            <button id="p07-bulk-clear" type="button" style="background:#F4EFE6;color:#321E14;border:1px solid #D4C5AE;border-radius:999px;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Clear</button>
+            <button id="p07-bulk-start" type="button" style="background:#321E14;color:#F4EFE6;border:none;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">Publish All</button>
           </div>
         </div>
 
         <div id="p07-bulk-progress-wrap" style="display:none;margin-bottom:12px;">
-          <div style="height:6px;background:#EAE0D0;border-radius:999px;overflow:hidden;">
+          <div style="height:6px;background:#DCD1BF;border-radius:999px;overflow:hidden;">
             <div id="p07-bulk-progress-bar" style="height:100%;width:0%;background:#321E14;transition:width 0.2s;"></div>
           </div>
           <div id="p07-bulk-progress-text" style="font-size:11px;font-weight:600;margin-top:5px;"></div>
@@ -166,7 +166,7 @@
           queue.push({
             file,
             previewUrl: URL.createObjectURL(file),
-            title: cleanTitleFromFilename(file.name, idx, `P07ENTIAL ${defCat}`),
+            title: cleanTitleFromFilename(file.name, idx, `P07EN7IAL ${defCat}`),
             category: defCat,
             price: defPrice,
             stock: defStock,
@@ -190,24 +190,24 @@
       listEl.innerHTML = "";
       queue.forEach((item, idx) => {
         const row = document.createElement("div");
-        row.style.cssText = "padding:10px;border-radius:14px;border:1px solid #EAE0D0;background:#FAF6F0;display:flex;flex-direction:column;gap:6px;";
+        row.style.cssText = "padding:10px;border-radius:14px;border:1px solid #DCD1BF;background:#F4EFE6;display:flex;flex-direction:column;gap:6px;";
         const statusBadge =
           item.status === "done"
             ? `<span style="font-size:11px;font-weight:700;">✓</span>`
             : item.status === "working"
             ? `<span style="font-size:11px;font-weight:700;">...</span>`
-            : `<button type="button" data-remove="${idx}" style="background:transparent;border:1px solid #D8C3A5;border-radius:6px;padding:4px 7px;font-size:11px;cursor:pointer;">✕</button>`;
+            : `<button type="button" data-remove="${idx}" style="background:transparent;border:1px solid #D4C5AE;border-radius:6px;padding:4px 7px;font-size:11px;cursor:pointer;">✕</button>`;
 
         row.innerHTML = `
           <div style="display:grid;grid-template-columns:50px 1.4fr 1fr 0.7fr 0.5fr auto;gap:6px;align-items:center;">
             <img src="${item.previewUrl}" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:8px;" />
-            <input data-idx="${idx}" data-field="title" value="${item.title.replace(/"/g, "&quot;")}" placeholder="Title" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:8px;padding:6px 8px;font-size:12px;width:100%;box-sizing:border-box;" />
-            <select data-idx="${idx}" data-field="category" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:8px;padding:6px;font-size:12px;width:100%;">${categoryOptionsHTML}</select>
-            <input data-idx="${idx}" data-field="price" type="number" value="${item.price}" placeholder="Price" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:8px;padding:6px 8px;font-size:12px;width:100%;box-sizing:border-box;" />
-            <input data-idx="${idx}" data-field="stock" type="number" value="${item.stock}" placeholder="Qty" style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:8px;padding:6px 8px;font-size:12px;width:100%;box-sizing:border-box;" />
+            <input data-idx="${idx}" data-field="title" value="${item.title.replace(/"/g, "&quot;")}" placeholder="Title" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:8px;padding:6px 8px;font-size:12px;width:100%;box-sizing:border-box;" />
+            <select data-idx="${idx}" data-field="category" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:8px;padding:6px;font-size:12px;width:100%;">${categoryOptionsHTML}</select>
+            <input data-idx="${idx}" data-field="price" type="number" value="${item.price}" placeholder="Price" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:8px;padding:6px 8px;font-size:12px;width:100%;box-sizing:border-box;" />
+            <input data-idx="${idx}" data-field="stock" type="number" value="${item.stock}" placeholder="Qty" style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:8px;padding:6px 8px;font-size:12px;width:100%;box-sizing:border-box;" />
             <div style="text-align:right;min-width:34px;">${statusBadge}</div>
           </div>
-          <input data-idx="${idx}" data-field="description" value="${(item.description || "").replace(/"/g, "&quot;")}" placeholder="Item description..." style="background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:8px;padding:6px 9px;font-size:12px;width:100%;box-sizing:border-box;" />
+          <input data-idx="${idx}" data-field="description" value="${(item.description || "").replace(/"/g, "&quot;")}" placeholder="Item description..." style="background:#E8DFD0;color:#321E14;border:1px solid #D4C5AE;border-radius:8px;padding:6px 9px;font-size:12px;width:100%;box-sizing:border-box;" />
         `;
         const rowCat = row.querySelector("select[data-field='category']");
         if (rowCat) rowCat.value = item.category;
@@ -251,7 +251,7 @@
         if (defStock) item.stock = defStock;
         if (defColors) item.colors = defColors;
         if (defDesc) item.description = defDesc;
-        if (/^P07ENTIAL .+ #\d+$/.test(item.title)) item.title = `P07ENTIAL ${defCat} #${String(idx + 1).padStart(2, "0")}`;
+        if (/^P07EN7IAL .+ #\d+$/.test(item.title)) item.title = `P07EN7IAL ${defCat} #${String(idx + 1).padStart(2, "0")}`;
       });
       renderQueue();
     };
