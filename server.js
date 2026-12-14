@@ -335,7 +335,9 @@ app.delete('/api/products/:id', async (req, res) => {
 
 // Update marketplace settings
 app.post('/api/settings', async (req, res) => {
-  dbCache.settings = { ...dbCache.settings, ...req.body };
+  const incoming = { ...req.body };
+  if (!incoming.adminPin) delete incoming.adminPin;
+  dbCache.settings = { ...dbCache.settings, ...incoming };
   await writeDB(dbCache);
   res.json({ ok: true, settings: dbCache.settings });
 });
@@ -440,7 +442,7 @@ Whenever the manager asks to add, create, draft, or upload a garment (or sends a
   "description": "Concise 1-2 sentence editorial luxury description highlighting silhouette, fabric, and craftsmanship."
 }
 <<<END_GARMENT>>>
-Keep your conversational reply concise, executive, and actionable.`;
+Keep replies ultra-short (1–3 sentences max). Avoid extra words.`;
 
       const rawReply = await callGemini({
         systemPrompt: managerSystem,
@@ -474,7 +476,7 @@ Keep your conversational reply concise, executive, and actionable.`;
 
     // Ordinary Front-End Visitor Mode (Logs go privately to Manager AI History)
     const visitorSystem = `You are the private client concierge for P07EN7IAL ("For The Better"), a luxury fashion house in Nairobi, Kenya.
-Be warm, concise, refined, and helpful. Recommend pieces from the catalog below, answer questions about sizes, pricing in KES, and delivery coverage, and invite the client to click "Reserve Piece" on any item they love or contact concierge ${dbCache.settings.conciergeName} (${dbCache.settings.conciergePhone}).
+Reply in 1–2 short, direct sentences. Avoid extra words. Recommend pieces from the catalog below, answer questions about sizes, pricing in KES, and delivery coverage, and invite the client to click "Reserve Piece" on any item they love or contact concierge ${dbCache.settings.conciergeName} (${dbCache.settings.conciergePhone}).
 
 AVAILABLE COLLECTION:
 ${catalogSummary || 'Collection pieces available in the lookbook.'}
@@ -554,6 +556,30 @@ app.delete('/api/ai/history', async (req, res) => {
   aiHistoryCache = { visitorLogs: [], managerLogs: [] };
   await writeAiHistory(aiHistoryCache);
   res.json({ ok: true });
+});
+
+
+// --- Permanent Page Edits in Supabase ---
+app.get('/api/page-edits', async (req, res) => {
+  if (supabase) {
+    const { data, error } = await supabase.storage.from(STATE_BUCKET).download('page-edits.json');
+    if (!error && data) {
+      try { return res.json(JSON.parse(await data.text())); } catch (e) {}
+    }
+  }
+  res.json(dbCache.pageEdits || {});
+});
+
+app.post('/api/page-edits', async (req, res) => {
+  dbCache.pageEdits = { ...(dbCache.pageEdits || {}), ...(req.body || {}) };
+  await writeDB(dbCache);
+  if (supabase) {
+    await supabase.storage.from(STATE_BUCKET).upload('page-edits.json', Buffer.from(JSON.stringify(dbCache.pageEdits, null, 2)), {
+      contentType: 'application/json',
+      upsert: true
+    });
+  }
+  res.json({ ok: true, pageEdits: dbCache.pageEdits });
 });
 
 app.listen(PORT, () => {
