@@ -30,7 +30,7 @@
     const style = document.createElement("style");
     style.id = "p07-theme-styles";
     style.textContent = `
-      /* THEME 1: MATTE WARM SAND (Zero bright white on cards, badges, or modals) */
+      /* THEME 1: MATTE WARM SAND (Zero bright white/cream glare anywhere) */
       html:not(.p07-dark):not(.p07-m3),
       html:not(.p07-dark):not(.p07-m3) body {
         background-color: #E5DBC9 !important;
@@ -39,21 +39,19 @@
       html:not(.p07-dark):not(.p07-m3) [class*="bg-white"],
       html:not(.p07-dark):not(.p07-m3) [class*="bg-[#F"],
       html:not(.p07-dark):not(.p07-m3) [class*="bg-[#f"],
-      html:not(.p07-dark):not(.p07-m3) [class*="card"],
-      html:not(.p07-dark):not(.p07-m3) [class*="panel"],
-      html:not(.p07-dark):not(.p07-m3) [class*="modal"],
-      html:not(.p07-dark):not(.p07-m3) [style*="background:#fff"],
-      html:not(.p07-dark):not(.p07-m3) [style*="background: #fff"],
-      html:not(.p07-dark):not(.p07-m3) [style*="background:#FFF"],
-      html:not(.p07-dark):not(.p07-m3) [style*="background: #FFF"],
-      html:not(.p07-dark):not(.p07-m3) [style*="background:#FAF"],
-      html:not(.p07-dark):not(.p07-m3) [style*="background: #FAF"],
-      html:not(.p07-dark):not(.p07-m3) [style*="255, 255, 255"],
-      html:not(.p07-dark):not(.p07-m3) [style*="255,255,255"],
-      html:not(.p07-dark):not(.p07-m3) [data-p07-dimmed-badge] {
+      html:not(.p07-dark):not(.p07-m3) [class*="bg-stone-50"],
+      html:not(.p07-dark):not(.p07-m3) [class*="bg-amber-50"],
+      html:not(.p07-dark):not(.p07-m3) [class*="bg-neutral-50"],
+      html:not(.p07-dark):not(.p07-m3) [data-p07-surface="outer"] {
         background: #DDD1BE !important;
         background-color: #DDD1BE !important;
-        border-color: #C8B9A1 !important;
+        border-color: #C2B198 !important;
+        color: #321E14 !important;
+      }
+      html:not(.p07-dark):not(.p07-m3) [data-p07-surface="inner"] {
+        background: #D2C4AE !important;
+        background-color: #D2C4AE !important;
+        border-color: #B8A58A !important;
         color: #321E14 !important;
       }
 
@@ -71,18 +69,24 @@
       html.p07-dark article,
       html.p07-dark aside,
       html.p07-dark form,
+      html.p07-dark dialog,
+      html.p07-dark [role="dialog"],
       html.p07-dark [class*="bg-"],
       html.p07-dark [class*="card"],
       html.p07-dark [class*="modal"],
       html.p07-dark [class*="panel"],
       html.p07-dark [class*="container"],
-      html.p07-dark span[style*="background"],
-      html.p07-dark div[style*="background"]:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-studio-ai-panel):not(#p07-bag-drawer):not(#p07-bag-backdrop),
-      html.p07-dark [data-p07-dimmed-badge] {
-        background: #24150E !important;
-        background-color: #24150E !important;
+      html.p07-dark [data-p07-surface="outer"] {
+        background: #1E120C !important;
+        background-color: #1E120C !important;
         color: #EFE8E0 !important;
         border-color: #462D20 !important;
+      }
+      html.p07-dark [data-p07-surface="inner"] {
+        background: #2A1910 !important;
+        background-color: #2A1910 !important;
+        color: #EFE8E0 !important;
+        border-color: #563828 !important;
       }
       html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
         background-color: #1A0F0A !important;
@@ -120,26 +124,26 @@
       html.p07-m3 article,
       html.p07-m3 aside,
       html.p07-m3 form,
+      html.p07-m3 dialog,
+      html.p07-m3 [role="dialog"],
       html.p07-m3 [class*="bg-"],
       html.p07-m3 [class*="card"],
       html.p07-m3 [class*="modal"],
       html.p07-m3 [class*="panel"],
       html.p07-m3 [class*="container"],
-      html.p07-m3 span[style*="background"],
-      html.p07-m3 div[style*="background"]:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-studio-ai-panel):not(#p07-bag-drawer):not(#p07-bag-backdrop),
-      html.p07-m3 [data-p07-dimmed-badge] {
+      html.p07-m3 [data-p07-surface="outer"] {
         background: #181818 !important;
         background-color: #181818 !important;
         color: #E8E3DE !important;
-        border: none !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
         box-shadow: none !important;
       }
-      html.p07-m3 [data-p07-dimmed-badge] {
-        background: #1F1F1F !important;
-        background-color: #1F1F1F !important;
-        border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      html.p07-m3 [data-p07-surface="inner"] {
+        background: #222222 !important;
+        background-color: #222222 !important;
         color: #E8E3DE !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: none !important;
       }
       html.p07-m3 body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
         background-color: #121212 !important;
@@ -163,7 +167,7 @@
       html.p07-m3 input,
       html.p07-m3 select,
       html.p07-m3 textarea {
-        background-color: #1F1F1F !important;
+        background-color: #242424 !important;
         color: #F2EEE9 !important;
         border: none !important;
         border-bottom: 1.5px solid rgba(255, 255, 255, 0.48) !important;
@@ -174,18 +178,18 @@
       html.p07-m3 select:focus,
       html.p07-m3 textarea:focus {
         border-bottom: 2px solid #FFFFFF !important;
-        background-color: #262626 !important;
+        background-color: #2A2A2A !important;
       }
       html.p07-m3 button:not(#p07-visitor-ai-launcher):not(#p07-bag-fab) {
-        background: #1E1E1E !important;
-        background-color: #1E1E1E !important;
+        background: #222222 !important;
+        background-color: #222222 !important;
         color: #F2EEE9 !important;
         border: 1px solid rgba(255, 255, 255, 0.28) !important;
         border-radius: 999px !important;
         box-shadow: none !important;
       }
       html.p07-m3 button:not(#p07-visitor-ai-launcher):not(#p07-bag-fab):hover {
-        background-color: rgba(255, 255, 255, 0.1) !important;
+        background-color: rgba(255, 255, 255, 0.12) !important;
         border-color: #FFFFFF !important;
       }
 
@@ -324,40 +328,64 @@
     document.head.appendChild(style);
   }
 
-  function dimBrightWhiteBadges() {
+  function isBrightWhiteOrCream(bgStr) {
+    if (!bgStr || bgStr === "transparent") return false;
+    const m = bgStr.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/);
+    if (!m) return false;
+    const r = Number(m[1]);
+    const g = Number(m[2]);
+    const b = Number(m[3]);
+    const a = m[4] !== undefined ? Number(m[4]) : 1;
+    if (a <= 0.15) return false;
+    return r >= 225 && g >= 218 && b >= 205;
+  }
+
+  function dimAllWhiteSurfaces() {
     const isM3 = document.documentElement.classList.contains("p07-m3");
     const isDark = document.documentElement.classList.contains("p07-dark");
 
-    const bg = isM3 ? "#1F1F1F" : isDark ? "#2A1910" : "#D8CCBA";
+    const outerBg = isM3 ? "#181818" : isDark ? "#1E120C" : "#DDD1BE";
+    const innerBg = isM3 ? "#222222" : isDark ? "#2A1910" : "#D2C4AE";
     const fg = isM3 ? "#E8E3DE" : isDark ? "#EFE8E0" : "#321E14";
-    const border = isM3 ? "1px solid rgba(255, 255, 255, 0.24)" : isDark ? "1px solid #593A2A" : "1px solid #C2B299";
+    const border = isM3
+      ? "1px solid rgba(255, 255, 255, 0.18)"
+      : isDark
+      ? "1px solid #4E3223"
+      : "1px solid #BCA98E";
 
-    document.querySelectorAll("span, div, p, badge").forEach((el) => {
-      if (el.children.length > 1) return;
-      if (el.closest("#p07-visitor-ai-box") || el.closest("#p07-studio-ai-panel")) return;
+    const skipTags = new Set(["HTML", "BODY", "SCRIPT", "STYLE", "IMG", "VIDEO", "SVG", "PATH", "CANVAS"]);
+
+    document.querySelectorAll("*").forEach((el) => {
+      if (skipTags.has(el.tagName)) return;
+      if (
+        el.id === "p07-visitor-ai-launcher" ||
+        el.id === "p07-bag-fab" ||
+        el.closest("#p07-visitor-ai-box") ||
+        el.closest("#p07-studio-ai-panel")
+      ) {
+        return;
+      }
 
       const txt = (el.textContent || "").trim().toUpperCase();
       const isAvailabilityBadge =
-        txt.includes("PIECES AVAILABLE") ||
-        txt.includes("PIECE AVAILABLE") ||
-        txt === "SOLD OUT" ||
-        txt === "LIMITED";
+        el.children.length === 0 &&
+        (txt.includes("PIECES AVAILABLE") || txt.includes("PIECE AVAILABLE") || txt === "SOLD OUT" || txt === "LIMITED");
 
-      let isBrightWhiteBg = false;
-      if (!isAvailabilityBadge) {
-        const computedBg = getComputedStyle(el).backgroundColor;
-        const m = computedBg && computedBg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-        if (m && Number(m[1]) > 235 && Number(m[2]) > 235 && Number(m[3]) > 235) {
-          isBrightWhiteBg = true;
-        }
-      }
+      const cs = getComputedStyle(el);
+      const alreadyMarked = el.getAttribute("data-p07-surface");
 
-      if (isAvailabilityBadge || isBrightWhiteBg) {
-        el.setAttribute("data-p07-dimmed-badge", "1");
+      if (alreadyMarked || isAvailabilityBadge || isBrightWhiteOrCream(cs.backgroundColor)) {
+        const hasMarkedParent = Boolean(el.parentElement && el.parentElement.closest("[data-p07-surface]"));
+        const level = hasMarkedParent ? "inner" : "outer";
+        const bg = level === "inner" ? innerBg : outerBg;
+
+        el.setAttribute("data-p07-surface", level);
         el.style.setProperty("background", bg, "important");
         el.style.setProperty("background-color", bg, "important");
         el.style.setProperty("color", fg, "important");
-        el.style.setProperty("border", border, "important");
+        if (isAvailabilityBadge || level === "inner") {
+          el.style.setProperty("border", border, "important");
+        }
       }
     });
   }
@@ -373,7 +401,7 @@
       btn.classList.toggle("active", btn.dataset.theme === currentTheme);
     });
 
-    dimBrightWhiteBadges();
+    dimAllWhiteSurfaces();
   }
 
   function matchZone(locality = "", city = "", subdivision = "", countryCode = "") {
@@ -703,11 +731,11 @@
     detectLocation();
     mountStudioDeliveryTab();
     mountBottomThemeToggle();
-    dimBrightWhiteBadges();
+    dimAllWhiteSurfaces();
 
     new MutationObserver(() => {
       mountStudioDeliveryTab();
-      dimBrightWhiteBadges();
+      dimAllWhiteSurfaces();
     }).observe(document.body, { childList: true, subtree: true });
   }
 
