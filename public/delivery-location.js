@@ -109,7 +109,96 @@
         filter: none !important;
       }
 
-      /* Top Delivery Bar Theme Tokens */
+      
+/* === SYSTEM-WIDE DIMMED WHITE SURFACES FOR DARK BROWN THEME === */
+html.p07-dark,
+html.p07-dark body {
+  background: #160E09 !important;
+  background-color: #160E09 !important;
+  color: #DFD3C3 !important;
+}
+
+/* Override pure white cards, modals, badges & studio surfaces */
+html.p07-dark .garment-card,
+html.p07-dark .concierge-card,
+html.p07-dark .modal-sheet,
+html.p07-dark .admin-panel,
+html.p07-dark .admin-topbar,
+html.p07-dark .drop-pill-emboss,
+html.p07-dark .scarcity-badge,
+html.p07-dark .sand-pill,
+html.p07-dark .acquire-btn,
+html.p07-dark .dune-summon-btn,
+html.p07-dark .inventory-row,
+html.p07-dark .brand-preview-box,
+html.p07-dark #p07-studio-delivery-panel,
+html.p07-dark [style*="#FFFFFF"],
+html.p07-dark [style*="#ffffff"],
+html.p07-dark [style*="rgb(255, 255, 255)"],
+html.p07-dark [style*="#FAF6F0"],
+html.p07-dark [style*="#FCFBF8"] {
+  background: #241710 !important;
+  background-color: #241710 !important;
+  color: #DFD3C3 !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Soften pure white text & inline white colors into warm muted ivory */
+html.p07-dark h1, html.p07-dark h2, html.p07-dark h3, html.p07-dark h4,
+html.p07-dark p, html.p07-dark span, html.p07-dark label, html.p07-dark a,
+html.p07-dark div, html.p07-dark strong, html.p07-dark small,
+html.p07-dark .hero-wordmark,
+html.p07-dark .section-heading,
+html.p07-dark .garment-title,
+html.p07-dark .garment-price,
+html.p07-dark .concierge-person {
+  color: #DFD3C3 !important;
+  text-shadow: none !important;
+}
+
+/* Dimmed form inputs, selects & textareas */
+html.p07-dark input,
+html.p07-dark select,
+html.p07-dark textarea,
+html.p07-dark .sand-input,
+html.p07-dark .sand-select,
+html.p07-dark .sand-textarea,
+html.p07-dark .mini-input,
+html.p07-dark .p07-dz-input {
+  background: #2E1E15 !important;
+  background-color: #2E1E15 !important;
+  color: #DFD3C3 !important;
+}
+
+/* Dimmed buttons & active pills */
+html.p07-dark button,
+html.p07-dark .btn-dark,
+html.p07-dark .btn-soft,
+html.p07-dark .sand-pill.active,
+html.p07-dark .concierge-number,
+html.p07-dark #p07-theme-toggle-btn {
+  background: #362318 !important;
+  background-color: #362318 !important;
+  color: #E6DACB !important;
+}
+
+html.p07-dark button:hover,
+html.p07-dark .acquire-btn:hover:not(:disabled),
+html.p07-dark .dune-summon-btn:hover {
+  background: #472F21 !important;
+  background-color: #472F21 !important;
+  color: #EFE6DA !important;
+}
+
+/* Dimmed top location bar & bottom theme toggle bar */
+html.p07-dark #p07-delivery-bar,
+html.p07-dark #p07-theme-footer {
+  background: #120B07 !important;
+  background-color: #120B07 !important;
+  color: #DFD3C3 !important;
+}
+
+/* Top Delivery Bar Theme Tokens */
       #p07-delivery-bar {
         background: #EFE7DA !important;
         border-bottom: 1px solid #D8C3A5 !important;
@@ -360,12 +449,12 @@
       if (result.deliverable) {
         badgeEl.textContent = `✓ ${result.label}`;
         badgeEl.style.setProperty("background", isDark ? "#1B3829" : "#E3EFE8", "important");
-        badgeEl.style.setProperty("color", isDark ? "#FFFFFF" : "#1B4D36", "important");
+        badgeEl.style.setProperty("color", isDark ? "#DFD3C3" : "#1B4D36", "important");
         badgeEl.style.setProperty("border-color", isDark ? "#2F5E46" : "#B6D4C4", "important");
       } else {
         badgeEl.textContent = `✕ ${result.label}`;
         badgeEl.style.setProperty("background", isDark ? "#4A1C1C" : "#F8E5E5", "important");
-        badgeEl.style.setProperty("color", isDark ? "#FFFFFF" : "#8A2424", "important");
+        badgeEl.style.setProperty("color", isDark ? "#DFD3C3" : "#8A2424", "important");
         badgeEl.style.setProperty("border-color", isDark ? "#732D2D" : "#E4B7B7", "important");
       }
 
