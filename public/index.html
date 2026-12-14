@@ -772,7 +772,56 @@
         grid-template-columns: 64px 1fr;
       }
     }
-  </style>
+  
+/* 3D Rotating Grey Suit Backdrop behind Hero */
+.hero-stage {
+  overflow: hidden;
+  perspective: 1400px;
+}
+.hero-stage > .zoom-node {
+  position: relative;
+  z-index: 2;
+}
+.hero-3d-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+  perspective: 1200px;
+}
+.hero-3d-suit {
+  width: min(440px, 78vw);
+  max-height: 82vh;
+  object-fit: cover;
+  border-radius: 36px;
+  opacity: 0.24;
+  filter: contrast(1.06) saturate(0.92);
+  box-shadow: 0 35px 80px rgba(59, 35, 20, 0.22);
+  transform-style: preserve-3d;
+  animation: suitRotate3D 16s ease-in-out infinite;
+  mask-image: radial-gradient(ellipse 75% 78% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 78% at 50% 50%, #000 58%, transparent 100%);
+}
+html.p07-dark .hero-3d-suit {
+  opacity: 0.28;
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.65);
+}
+@keyframes suitRotate3D {
+  0% {
+    transform: rotateY(-18deg) rotateX(4deg) scale(0.98);
+  }
+  50% {
+    transform: rotateY(18deg) rotateX(-3deg) scale(1.04);
+  }
+  100% {
+    transform: rotateY(-18deg) rotateX(4deg) scale(0.98);
+  }
+}
+
+</style>
   <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
   <link rel="apple-touch-icon" href="/favicon.jpeg" />
 </head>
@@ -784,6 +833,9 @@
   <!-- CUSTOMER STOREFRONT (Zero Header, Zero Footer, Sand/Brown/White) -->
   <main id="storefront-view">
     <section class="hero-stage">
+      <div class="hero-3d-backdrop" aria-hidden="true">
+        <img src="/tailoring-suit.jpeg" alt="" class="hero-3d-suit" />
+      </div>
       <div class="zoom-node visible">
         <div class="drop-pill-emboss" id="ui-drop-notice">COLLECTION 01 — LIMITED PRIVATE RELEASE</div>
         <h1 class="hero-wordmark" id="ui-brand-name">P07EN7IAL</h1>

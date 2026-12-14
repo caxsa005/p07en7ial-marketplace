@@ -1,5 +1,4 @@
 (function () {
-  // 1. Color Theory & HSL Harmony Engine
   function hexToHsl(hex) {
     if (!hex) return { h: 35, s: 25, l: 75, neutral: true };
     let clean = hex.replace('#', '').trim();
@@ -30,8 +29,8 @@
   }
 
   function scoreColorHarmony(colorsA = [], colorsB = []) {
-    if (!colorsA.length || !colorsB.length) return { score: 85, label: 'Signature Neutral Balance', bestPair: ['Signature', 'Signature'] };
-    let best = { score: 70, label: 'Editorial Contrast', bestPair: [colorsA[0].name, colorsB[0].name] };
+    if (!colorsA.length || !colorsB.length) return { score: 88, bestPair: ['Signature', 'Signature'] };
+    let best = { score: 75, bestPair: [colorsA[0].name, colorsB[0].name] };
 
     for (const c1 of colorsA) {
       for (const c2 of colorsB) {
@@ -40,35 +39,18 @@
         const diff = Math.abs(hsl1.h - hsl2.h);
         const hueDist = Math.min(diff, 360 - diff);
 
-        let score = 74;
-        let label = 'Curated Tonal Pairing';
+        let score = 76;
+        if (hsl1.neutral || hsl2.neutral) score = 95;
+        else if (hueDist <= 18) score = 97;
+        else if (hueDist <= 45) score = 93;
+        else if (hueDist >= 150 && hueDist <= 210) score = 91;
 
-        if (hsl1.neutral || hsl2.neutral) {
-          score = 95;
-          label = 'Neutral Anchor Harmony';
-        } else if (hueDist <= 18) {
-          score = 97;
-          label = 'Monochromatic Luxury';
-        } else if (hueDist <= 45) {
-          score = 93;
-          label = 'Warm Analogous Blend';
-        } else if (hueDist >= 150 && hueDist <= 210) {
-          score = 91;
-          label = 'Complementary Statement';
-        } else if (hueDist >= 110 && hueDist <= 135) {
-          score = 88;
-          label = 'Triadic Atelier Balance';
-        }
-
-        if (score > best.score) {
-          best = { score, label, bestPair: [c1.name, c2.name] };
-        }
+        if (score > best.score) best = { score, bestPair: [c1.name, c2.name] };
       }
     }
     return best;
   }
 
-  // 2. Live Database Reader
   async function getLiveCatalog() {
     try {
       const res = await fetch('/api/state', { cache: 'no-store' });
@@ -77,12 +59,10 @@
         if (data && Array.isArray(data.products)) return data;
       }
     } catch (e) {}
-
     try {
       const local = JSON.parse(localStorage.getItem('p07_marketplace_state'));
       if (local && Array.isArray(local.products)) return local;
     } catch (e) {}
-
     return {
       settings: { currency: 'KES', conciergeName: 'PETER PASCAL', conciergePhone: '0798312736' },
       products: []
@@ -95,7 +75,6 @@
     return digits ? Number(digits) : 0;
   }
 
-  // 3. Inject Styles (Supports Light Sand & Dimmed Dark Brown Themes)
   function injectStylistStyles() {
     if (document.getElementById('p07-stylist-styles')) return;
     const style = document.createElement('style');
@@ -103,33 +82,33 @@
     style.textContent = `
       #p07-stylist-fab {
         position: fixed;
-        bottom: 24px;
-        left: 24px;
-        z-index: 65;
-        padding: 13px 22px;
+        bottom: 22px;
+        left: 22px;
+        z-index: 80;
+        width: 52px;
+        height: 52px;
         border-radius: 999px;
         background: #3B2314;
         color: #FCFBF8;
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-        font-size: 11px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 18px;
         font-weight: 700;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
+        letter-spacing: 0.04em;
         cursor: pointer;
-        box-shadow: 0 14px 34px rgba(59, 35, 20, 0.28);
+        box-shadow: 0 12px 28px rgba(59, 35, 20, 0.28);
         display: inline-flex;
         align-items: center;
-        gap: 9px;
+        justify-content: center;
         transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
       }
       #p07-stylist-fab:hover {
-        transform: translateY(-2px) scale(1.04);
+        transform: scale(1.08);
       }
       #p07-stylist-drawer {
         position: fixed;
         inset: 0;
         z-index: 95;
-        background: rgba(28, 17, 11, 0.55);
+        background: rgba(28, 17, 11, 0.5);
         backdrop-filter: blur(14px);
         display: none;
         align-items: center;
@@ -142,53 +121,44 @@
       }
       .p07-stylist-box {
         width: 100%;
-        max-width: 960px;
-        max-height: 92vh;
+        max-width: 820px;
+        max-height: 90vh;
         overflow-y: auto;
         background: #FAF6F0;
         color: #3B2314;
-        border-radius: 30px;
-        padding: 28px;
-        box-shadow: 0 35px 85px rgba(28, 17, 11, 0.35);
+        border-radius: 28px;
+        padding: 24px;
+        box-shadow: 0 30px 75px rgba(28, 17, 11, 0.3);
       }
       .p07-stylist-controls {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 12px;
-        margin: 18px 0 22px;
-      }
-      .p07-st-field label {
-        display: block;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        opacity: 0.75;
-        margin-bottom: 6px;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px;
+        margin: 14px 0 18px;
       }
       .p07-st-input {
         width: 100%;
-        padding: 11px 14px;
+        padding: 10px 14px;
         border-radius: 14px;
         background: #EFE7DA;
         color: #3B2314;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
       }
       .p07-look-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 16px;
-        margin-bottom: 20px;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
       }
       .p07-look-item {
         background: #FFFFFF;
-        border-radius: 22px;
-        padding: 14px;
+        border-radius: 20px;
+        padding: 12px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        box-shadow: 0 12px 28px rgba(59, 35, 20, 0.07);
+        gap: 8px;
+        box-shadow: 0 10px 24px rgba(59, 35, 20, 0.06);
       }
       .p07-look-item img {
         width: 100%;
@@ -199,33 +169,33 @@
       }
       .p07-sum-bar {
         background: #EFE7DA;
-        border-radius: 22px;
-        padding: 20px 24px;
+        border-radius: 20px;
+        padding: 16px 20px;
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
+        gap: 12px;
       }
       .p07-st-btn {
-        padding: 12px 22px;
+        padding: 11px 20px;
         border-radius: 999px;
         background: #3B2314;
         color: #FCFBF8;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.16em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         cursor: pointer;
       }
       .p07-st-btn-soft {
-        padding: 12px 20px;
+        padding: 11px 18px;
         border-radius: 999px;
         background: #E2D6C3;
         color: #3B2314;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         cursor: pointer;
       }
@@ -263,7 +233,6 @@
     document.head.appendChild(style);
   }
 
-  // 4. Build UI & Matching Engine
   function initOutfitStylist() {
     injectStylistStyles();
     if (document.getElementById('p07-stylist-fab')) return;
@@ -271,79 +240,49 @@
     const fab = document.createElement('button');
     fab.id = 'p07-stylist-fab';
     fab.type = 'button';
-    fab.innerHTML = `<span>✦ 7i Outfit Matcher</span>`;
+    fab.textContent = '7i';
     document.body.appendChild(fab);
 
     const drawer = document.createElement('div');
     drawer.id = 'p07-stylist-drawer';
     drawer.innerHTML = `
       <div class="p07-stylist-box">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
-          <div>
-            <div style="font-size:10px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; opacity:0.75;">
-              P07EN7IAL • 7i PRIVATE ATELIER INTELLIGENCE
-            </div>
-            <h2 style="font-family:'Cormorant Garamond', Georgia, serif; font-size:32px; font-weight:600; margin:4px 0;">
-              7i — Bespoke Outfit Matcher &amp; Look Calculator
-            </h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <span style="font-family:'Cormorant Garamond', Georgia, serif; font-size:28px; font-weight:700; letter-spacing:0.06em;">7i</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="p07-st-shuffle" class="p07-st-btn-soft">↻ Shuffle</button>
+            <button type="button" id="p07-st-close" class="p07-st-btn-soft">✕</button>
           </div>
-          <button type="button" id="p07-st-close" class="p07-st-btn-soft">Close</button>
         </div>
 
         <div class="p07-stylist-controls">
-          <div class="p07-st-field">
-            <label>Start With Anchor Piece</label>
-            <select id="p07-st-anchor" class="p07-st-input">
-              <option value="AUTO">Auto-Curate Best Ensemble</option>
-            </select>
-          </div>
-          <div class="p07-st-field">
-            <label>Style Vibe / Occasion</label>
-            <select id="p07-st-vibe" class="p07-st-input">
-              <option value="ALL">Signature All-Round Luxury</option>
-              <option value="EXECUTIVE">Executive &amp; Evening Tailoring</option>
-              <option value="CASUAL">Elevated Everyday &amp; Knitwear</option>
-              <option value="COMPLETE">Full Head-to-Toe Capsule</option>
-            </select>
-          </div>
-          <div class="p07-st-field">
-            <label>Your Size (Optional)</label>
-            <select id="p07-st-size" class="p07-st-input">
-              <option value="">All Available Sizes</option>
-              <option value="S">Size S</option>
-              <option value="M">Size M</option>
-              <option value="L">Size L</option>
-              <option value="XL">Size XL</option>
-              <option value="40">Shoe 40</option>
-              <option value="41">Shoe 41</option>
-              <option value="42">Shoe 42</option>
-              <option value="43">Shoe 43</option>
-            </select>
-          </div>
-          <div class="p07-st-field">
-            <label>Max Look Budget (Optional)</label>
-            <input type="number" id="p07-st-budget" class="p07-st-input" placeholder="e.g. 35000" />
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <div id="p07-st-verdict" style="font-size:13px; font-weight:600;"></div>
-          <button type="button" id="p07-st-shuffle" class="p07-st-btn-soft">↻ Match Another Look</button>
+          <select id="p07-st-anchor" class="p07-st-input">
+            <option value="AUTO">All Pieces</option>
+          </select>
+          <select id="p07-st-size" class="p07-st-input">
+            <option value="">Any Size</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="40">40</option>
+            <option value="41">41</option>
+            <option value="42">42</option>
+            <option value="43">43</option>
+          </select>
+          <input type="number" id="p07-st-budget" class="p07-st-input" placeholder="Max Budget" />
         </div>
 
         <div id="p07-st-cards" class="p07-look-grid"></div>
 
         <div class="p07-sum-bar">
           <div>
-            <div style="font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; opacity:0.75;">
-              CURATED ENSEMBLE TOTAL
-            </div>
-            <div id="p07-st-breakdown" style="font-size:13px; margin-top:4px; opacity:0.85;"></div>
-            <div id="p07-st-total" style="font-family:'Cormorant Garamond', Georgia, serif; font-size:30px; font-weight:700; margin-top:2px;"></div>
+            <div id="p07-st-breakdown" style="font-size:12px; opacity:0.8;"></div>
+            <div id="p07-st-total" style="font-family:'Cormorant Garamond', Georgia, serif; font-size:26px; font-weight:700;"></div>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" id="p07-st-whatsapp" class="p07-st-btn-soft">Order Look on WhatsApp</button>
-            <button type="button" id="p07-st-reserve-all" class="p07-st-btn">Reserve Complete Look</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="p07-st-whatsapp" class="p07-st-btn-soft">WhatsApp</button>
+            <button type="button" id="p07-st-reserve-all" class="p07-st-btn">Reserve Look</button>
           </div>
         </div>
       </div>
@@ -357,7 +296,6 @@
 
     function buildCuratedLook() {
       const anchorId = document.getElementById('p07-st-anchor').value;
-      const vibe = document.getElementById('p07-st-vibe').value;
       const sizeFilter = document.getElementById('p07-st-size').value.trim().toUpperCase();
       const maxBudget = Number(document.getElementById('p07-st-budget').value) || Infinity;
 
@@ -377,18 +315,7 @@
       let pool = inStock.filter(matchesSize);
       if (!pool.length) pool = inStock;
 
-      let anchor = pool.find(p => p.id === anchorId);
-      if (!anchor) {
-        let vibePool = pool;
-        if (vibe === 'EXECUTIVE') {
-          const filtered = pool.filter(p => /tailor|suit|crimson|halter|formal/i.test(`${p.category} ${p.title}`));
-          if (filtered.length) vibePool = filtered;
-        } else if (vibe === 'CASUAL') {
-          const filtered = pool.filter(p => /knit|wear|denim|casual/i.test(`${p.category} ${p.title}`));
-          if (filtered.length) vibePool = filtered;
-        }
-        anchor = vibePool[shuffleOffset % vibePool.length];
-      }
+      let anchor = pool.find(p => p.id === anchorId) || pool[shuffleOffset % pool.length];
 
       const candidates = pool
         .filter(p => p.id !== anchor.id)
@@ -403,16 +330,15 @@
         })
         .sort((a, b) => b.rank - a.rank);
 
-      const chosen = [{ item: anchor, harmony: { score: 98, label: 'Anchor Piece', bestPair: [anchor.colors?.[0]?.name || 'Signature'] } }];
+      const chosen = [{ item: anchor, harmony: { score: 98, bestPair: [anchor.colors?.[0]?.name || 'Signature'] } }];
       const usedCategories = new Set([anchor.category]);
       let runningSum = Number(anchor.price) || 0;
-      const targetCount = vibe === 'COMPLETE' ? 3 : 2;
 
       for (const cand of candidates) {
-        if (chosen.length >= targetCount) break;
+        if (chosen.length >= 3) break;
         const price = Number(cand.item.price) || 0;
         if (runningSum + price > maxBudget) continue;
-        if (!usedCategories.has(cand.item.category) || candidates.length < targetCount) {
+        if (!usedCategories.has(cand.item.category) || candidates.length < 3) {
           chosen.push(cand);
           usedCategories.add(cand.item.category);
           runningSum += price;
@@ -425,41 +351,30 @@
 
     function renderOutfit(chosen) {
       const cardsEl = document.getElementById('p07-st-cards');
-      const verdictEl = document.getElementById('p07-st-verdict');
       const breakdownEl = document.getElementById('p07-st-breakdown');
       const totalEl = document.getElementById('p07-st-total');
       const currency = settingsCache.currency || 'KES';
 
       if (!chosen || !chosen.length) {
-        cardsEl.innerHTML = `<p style="opacity:0.75;">No in-stock pieces match those filters yet. Try clearing size or budget filters.</p>`;
-        verdictEl.textContent = '';
+        cardsEl.innerHTML = `<p style="opacity:0.75; font-size:13px;">No matching pieces in stock.</p>`;
         breakdownEl.textContent = '';
         totalEl.textContent = `${currency} 0`;
         return;
       }
 
-      const avgScore = Math.round(chosen.reduce((acc, c) => acc + c.harmony.score, 0) / chosen.length);
-      const primaryHarmony = chosen[1]?.harmony?.label || 'Signature Monochromatic Ensemble';
-      verdictEl.innerHTML = `✦ <strong>${avgScore}% 7i Match</strong> — ${primaryHarmony} (${chosen.length} Pieces)`;
-
-      cardsEl.innerHTML = chosen.map((entry, idx) => {
+      cardsEl.innerHTML = chosen.map((entry) => {
         const p = entry.item;
-        const colorPair = entry.harmony.bestPair?.[1] || entry.harmony.bestPair?.[0] || (p.colors?.[0]?.name || 'Signature');
-        const sizes = (p.sizes || ['Standard']).join(', ');
+        const colorPair = entry.harmony.bestPair?.[1] || entry.harmony.bestPair?.[0] || (p.colors?.[0]?.name || '');
         return `
           <div class="p07-look-item">
             <img src="${p.image}" alt="${p.title}" />
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; opacity:0.75; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">
-              <span>${idx === 0 ? '★ Anchor' : '+ Matched'} • ${p.category}</span>
-              <span>${p.piecesAvailable} left</span>
-            </div>
-            <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:21px; font-weight:600; line-height:1.15;">
+            <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:19px; font-weight:600; line-height:1.15;">
               ${p.title}
             </div>
-            <div style="font-size:12px; opacity:0.8;">
-              Recommended Color: <strong>${colorPair}</strong> • Sizes: ${sizes}
+            <div style="font-size:11px; opacity:0.75;">
+              ${colorPair ? colorPair + ' • ' : ''}${p.piecesAvailable} left
             </div>
-            <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:20px; font-weight:700; margin-top:auto;">
+            <div style="font-family:'Cormorant Garamond', Georgia, serif; font-size:18px; font-weight:700; margin-top:auto;">
               ${currency} ${Number(p.price).toLocaleString()}
             </div>
           </div>
@@ -471,11 +386,7 @@
       const deliveryFee = deliveryInfo.deliverable ? parseFeeNumber(deliveryInfo.fee) : 0;
       const grandTotal = itemsSubtotal + deliveryFee;
 
-      const zoneLabel = deliveryInfo.zone
-        ? `${deliveryInfo.zone} (${deliveryFee ? currency + ' ' + deliveryFee.toLocaleString() : 'Calculated at dispatch'})`
-        : 'Standard Dispatch';
-
-      breakdownEl.textContent = `Pieces (${chosen.length}): ${currency} ${itemsSubtotal.toLocaleString()}  +  Delivery [${zoneLabel}]: ${currency} ${deliveryFee.toLocaleString()}`;
+      breakdownEl.textContent = `${currency} ${itemsSubtotal.toLocaleString()} + ${currency} ${deliveryFee.toLocaleString()} delivery`;
       totalEl.textContent = `${currency} ${grandTotal.toLocaleString()}`;
     }
 
@@ -486,10 +397,10 @@
 
       const anchorSel = document.getElementById('p07-st-anchor');
       const prevVal = anchorSel.value;
-      anchorSel.innerHTML = `<option value="AUTO">Auto-Curate Best Ensemble</option>` +
+      anchorSel.innerHTML = `<option value="AUTO">All Pieces</option>` +
         catalogCache
           .filter(p => p.active !== false && Number(p.piecesAvailable) > 0)
-          .map(p => `<option value="${p.id}">${p.title} (${settingsCache.currency || 'KES'} ${Number(p.price).toLocaleString()})</option>`)
+          .map(p => `<option value="${p.id}">${p.title}</option>`)
           .join('');
       if ([...anchorSel.options].some(o => o.value === prevVal)) anchorSel.value = prevVal;
 
@@ -503,21 +414,20 @@
       shuffleOffset += 1;
       buildCuratedLook();
     });
-    ['p07-st-anchor', 'p07-st-vibe', 'p07-st-size', 'p07-st-budget'].forEach(id => {
+    ['p07-st-anchor', 'p07-st-size', 'p07-st-budget'].forEach(id => {
       document.getElementById(id).addEventListener('change', buildCuratedLook);
     });
 
-    // Reserve all pieces in the matched outfit at once
     document.getElementById('p07-st-reserve-all').addEventListener('click', async () => {
       if (!currentOutfit.length) return;
       if (window.P07Delivery && window.P07Delivery.deliverable === false) {
-        alert(`Sorry, P07EN7IAL does not deliver to "${window.P07Delivery.locationText}" yet. Please switch your delivery zone at the top bar first.`);
+        alert(`Delivery unavailable for "${window.P07Delivery.locationText}".`);
         return;
       }
 
-      const clientName = prompt('Enter your Full Name to reserve this complete outfit:');
+      const clientName = prompt('Full Name:');
       if (!clientName) return;
-      const clientPhone = prompt('Enter your Phone / WhatsApp number (e.g. 07...):');
+      const clientPhone = prompt('Phone / WhatsApp:');
       if (!clientPhone) return;
 
       const sizePref = document.getElementById('p07-st-size').value || 'Standard';
@@ -525,28 +435,26 @@
       for (const entry of currentOutfit) {
         const p = entry.item;
         const colorName = entry.harmony.bestPair?.[1] || entry.harmony.bestPair?.[0] || (p.colors?.[0]?.name || 'Signature');
-        const payload = {
-          productId: p.id,
-          productTitle: `[7i Look] ${p.title}`,
-          color: colorName,
-          size: sizePref,
-          clientName,
-          clientPhone
-        };
         try {
           await fetch('/api/reservations', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({
+              productId: p.id,
+              productTitle: `[7i] ${p.title}`,
+              color: colorName,
+              size: sizePref,
+              clientName,
+              clientPhone
+            })
           });
         } catch (e) {}
       }
 
       drawer.classList.remove('open');
-      alert(`Complete ${currentOutfit.length}-piece outfit reserved for ${clientName}. ${settingsCache.conciergeName || 'PETER PASCAL'} (${settingsCache.conciergePhone || '0798312736'}) will confirm shortly.`);
+      alert(`Reserved for ${clientName}.`);
     });
 
-    // Send full itemized outfit + total directly to WhatsApp
     document.getElementById('p07-st-whatsapp').addEventListener('click', () => {
       if (!currentOutfit.length) return;
       const currency = settingsCache.currency || 'KES';
@@ -555,16 +463,12 @@
       const deliveryFee = deliveryInfo.deliverable ? parseFeeNumber(deliveryInfo.fee) : 0;
       const grandTotal = itemsSubtotal + deliveryFee;
 
-      const lines = currentOutfit.map((c, i) => {
-        const col = c.harmony.bestPair?.[1] || c.harmony.bestPair?.[0] || (c.item.colors?.[0]?.name || 'Signature');
-        return `${i + 1}. ${c.item.title} (${col}) — ${currency} ${Number(c.item.price).toLocaleString()}`;
-      });
-
+      const lines = currentOutfit.map((c, i) => `${i + 1}. ${c.item.title} — ${currency} ${Number(c.item.price).toLocaleString()}`);
       const msg = [
-        `Hello ${settingsCache.conciergeName || 'PETER PASCAL'}, I matched this P07EN7IAL 7i outfit:`,
+        `P07EN7IAL 7i Look:`,
         ...lines,
-        `Delivery (${deliveryInfo.zone || 'Standard'}): ${currency} ${deliveryFee.toLocaleString()}`,
-        `Grand Total: ${currency} ${grandTotal.toLocaleString()}`
+        `Delivery: ${currency} ${deliveryFee.toLocaleString()}`,
+        `Total: ${currency} ${grandTotal.toLocaleString()}`
       ].join('\n');
 
       let phone = String(settingsCache.conciergePhone || '0798312736').replace(/[^\d]/g, '');
