@@ -15,47 +15,46 @@
     style.textContent = `
       #p07-visitor-ai-launcher {
         position: fixed;
-        right: 20px;
-        bottom: 20px;
+        right: 18px;
+        bottom: 18px;
         z-index: 9998;
         background: #FFFFFF !important;
         color: #000000 !important;
         border: 1.5px solid #000000 !important;
-        border-radius: 999px;
-        padding: 12px 18px;
+        border-radius: 999px !important;
+        padding: 11px 18px;
         font-family: system-ui, -apple-system, sans-serif;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.12em;
         text-transform: uppercase;
         cursor: pointer;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
       }
       #p07-visitor-ai-box,
       #p07-studio-ai-panel {
         background: #FFFFFF !important;
         color: #000000 !important;
-        border: 1.5px solid #D4D4D8 !important;
+        border: 1.5px solid #000000 !important;
       }
       #p07-visitor-ai-box {
         position: fixed;
-        right: 20px;
-        bottom: 74px;
-        width: min(360px, calc(100vw - 32px));
-        max-height: 480px;
+        right: 18px;
+        bottom: 70px;
+        width: min(350px, calc(100vw - 32px));
+        max-height: 460px;
         z-index: 9998;
-        border-radius: 20px;
-        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+        border-radius: 18px !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
         display: none;
         flex-direction: column;
         overflow: hidden;
         font-family: system-ui, -apple-system, sans-serif;
       }
       #p07-studio-ai-panel {
-        border-radius: 24px;
-        padding: 24px;
-        margin-top: 20px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border-radius: 20px !important;
+        padding: 22px;
+        margin-top: 18px;
         font-family: system-ui, -apple-system, sans-serif;
       }
       #p07-visitor-ai-box div,
@@ -77,6 +76,7 @@
         background: #FFFFFF !important;
         color: #000000 !important;
         border: 1.5px solid #000000 !important;
+        border-radius: 999px !important;
       }
       #p07-visitor-ai-box input::placeholder,
       #p07-studio-ai-panel input::placeholder {
@@ -87,6 +87,7 @@
         background: #FFFFFF !important;
         color: #000000 !important;
         border: 1.5px solid #000000 !important;
+        border-radius: 999px !important;
       }
       #p07-visitor-ai-box button:hover,
       #p07-studio-ai-panel button:hover {
@@ -100,11 +101,10 @@
         color: #000000 !important;
         border: 1px solid #D4D4D8 !important;
       }
-`;
+    `;
     document.head.appendChild(style);
   }
 
-  // 1. Front-End Storefront Concierge Widget (Logs go privately to Manager AI History)
   function mountVisitorConcierge() {
     if (document.getElementById("p07-visitor-ai-launcher")) return;
     injectAiStyles();
@@ -112,28 +112,21 @@
     const launcher = document.createElement("button");
     launcher.id = "p07-visitor-ai-launcher";
     launcher.type = "button";
-    launcher.textContent = "✦ P07EN7IAL AI CONCIERGE";
+    launcher.textContent = "✦ ASK AI";
 
     const box = document.createElement("div");
     box.id = "p07-visitor-ai-box";
     box.innerHTML = `
-      <div style="padding:15px 18px;border-bottom:1px solid #E2D6C3;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;opacity:0.7;">ATELIER CLIENT STYLIST</div>
-          <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;">P07EN7IAL Concierge</div>
-        </div>
-        <button id="p07-vis-ai-close" type="button" style="background:transparent;border:none;font-size:18px;cursor:pointer;padding:2px 6px;">✕</button>
+      <div style="padding:12px 16px;border-bottom:1px solid #E4E4E7;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">P07ENTIAL AI</strong>
+        <button id="p07-vis-ai-close" type="button" style="border:none !important;font-size:16px;cursor:pointer;padding:2px 6px;">✕</button>
       </div>
-      <div id="p07-vis-ai-msgs" style="padding:14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;font-size:13px;min-height:220px;">
-        <div style="padding:10px 13px;border-radius:14px;background:#EFE7DA;line-height:1.45;">
-          Welcome to P07EN7IAL. Ask me about available pieces, sizing, styling, or delivery to your area.
-        </div>
+      <div id="p07-vis-ai-msgs" style="padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px;min-height:200px;">
+        <div style="padding:9px 12px;border-radius:12px;">Ask about pieces, sizes, or delivery.</div>
       </div>
-      <form id="p07-vis-ai-form" style="padding:12px;border-top:1px solid #E2D6C3;display:flex;gap:8px;">
-        <input id="p07-vis-ai-input" type="text" placeholder="Ask about outfits, sizes, delivery..." style="flex:1;background:#F2ECE1;border:1px solid #D8C3A5;border-radius:999px;padding:9px 14px;font-size:12px;outline:none;" />
-        <button type="submit" style="background:#321E14;color:#FAF6F0;border:none;border-radius:999px;padding:9px 16px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">
-          Send
-        </button>
+      <form id="p07-vis-ai-form" style="padding:10px;border-top:1px solid #E4E4E7;display:flex;gap:6px;">
+        <input id="p07-vis-ai-input" type="text" placeholder="Message..." style="flex:1;padding:8px 13px;font-size:12px;outline:none;" />
+        <button type="submit" style="padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer;">Send</button>
       </form>
     `;
 
@@ -143,24 +136,20 @@
     const formEl = document.getElementById("p07-vis-ai-form");
     const inputEl = document.getElementById("p07-vis-ai-input");
 
-    launcher.addEventListener("click", () => {
-      box.style.display = box.style.display === "flex" ? "none" : "flex";
-    });
-    document.getElementById("p07-vis-ai-close").addEventListener("click", () => {
-      box.style.display = "none";
-    });
+    launcher.onclick = () => { box.style.display = box.style.display === "flex" ? "none" : "flex"; };
+    document.getElementById("p07-vis-ai-close").onclick = () => { box.style.display = "none"; };
 
     function appendVisitorBubble(text, isUser) {
       const bubble = document.createElement("div");
       bubble.style.cssText = isUser
-        ? "align-self:flex-end;max-width:84%;padding:10px 13px;border-radius:14px;background:#321E14;color:#FAF6F0;line-height:1.45;"
-        : "align-self:flex-start;max-width:88%;padding:10px 13px;border-radius:14px;background:#EFE7DA;line-height:1.45;";
+        ? "align-self:flex-end;max-width:84%;padding:8px 12px;border-radius:12px;font-weight:600;"
+        : "align-self:flex-start;max-width:88%;padding:8px 12px;border-radius:12px;";
       bubble.textContent = text;
       msgsEl.appendChild(bubble);
       msgsEl.scrollTop = msgsEl.scrollHeight;
     }
 
-    formEl.addEventListener("submit", async (e) => {
+    formEl.onsubmit = async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
       if (!text) return;
@@ -168,38 +157,30 @@
       appendVisitorBubble(text, true);
 
       const typing = document.createElement("div");
-      typing.style.cssText = "font-size:11px;opacity:0.65;padding:4px 8px;";
-      typing.textContent = "Concierge is typing...";
+      typing.style.cssText = "font-size:11px;padding:4px 8px;";
+      typing.textContent = "...";
       msgsEl.appendChild(typing);
-      msgsEl.scrollTop = msgsEl.scrollHeight;
 
       try {
         const res = await fetch("/api/ai/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: "visitor",
-            message: text,
-            locationText: window.P07Delivery?.locationText || ""
-          })
+          body: JSON.stringify({ mode: "visitor", message: text, locationText: window.P07Delivery?.locationText || "" })
         });
         const data = await res.json();
         typing.remove();
-        appendVisitorBubble(data.reply || data.error || "Please try again shortly.", false);
+        appendVisitorBubble(data.reply || data.error || "Try again.", false);
       } catch (err) {
         typing.remove();
-        appendVisitorBubble("Connection interrupted. Please try again.", false);
+        appendVisitorBubble("Offline.", false);
       }
-    });
+    };
   }
 
-  // 2. Private Manager Gemini AI & Visitor History Tab in Studio
   function mountStudioAiTab() {
     if (document.getElementById("p07-studio-ai-tab")) return;
-
-    const allButtons = Array.from(document.querySelectorAll("button"));
     const dzTabBtn = document.getElementById("p07-studio-dz-tab");
-    const settingsBtn = allButtons.find((b) =>
+    const settingsBtn = Array.from(document.querySelectorAll("button")).find((b) =>
       (b.textContent || "").toUpperCase().includes("MARKETPLACE SETTINGS")
     );
     const anchorBtn = dzTabBtn || settingsBtn;
@@ -213,18 +194,14 @@
     aiTabBtn.id = "p07-studio-ai-tab";
     aiTabBtn.type = "button";
     aiTabBtn.className = anchorBtn.className;
-    aiTabBtn.textContent = "6. GEMINI AI & INBOX";
+    aiTabBtn.textContent = "6. AI & INBOX";
     aiTabBtn.style.cssText =
-      "background:#FAF6F0;color:#321E14;border:1px solid #E2D6C3;border-radius:999px;padding:12px 22px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 12px rgba(50,30,20,0.05);";
+      "background:#FAF6F0;color:#321E14;border:1px solid #E2D6C3;border-radius:999px;padding:12px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;";
 
-    const viewStorefrontBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
+    const viewBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
       (b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")
     );
-    if (viewStorefrontBtn) {
-      tabBar.insertBefore(aiTabBtn, viewStorefrontBtn);
-    } else {
-      tabBar.appendChild(aiTabBtn);
-    }
+    viewBtn ? tabBar.insertBefore(aiTabBtn, viewBtn) : tabBar.appendChild(aiTabBtn);
 
     const panel = document.createElement("div");
     panel.id = "p07-studio-ai-panel";
@@ -237,7 +214,7 @@
     function getAdminPin() {
       let pin = sessionStorage.getItem("p07_admin_pass") || "";
       if (!pin) {
-        pin = prompt("Enter Atelier PIN (0798) to access Private Manager Gemini AI & History:") || "";
+        pin = prompt("Atelier PIN:") || "";
         if (pin) sessionStorage.setItem("p07_admin_pass", pin);
       }
       return pin;
@@ -250,13 +227,10 @@
       const mgrListEl = document.getElementById("p07-mgr-chat-logs");
       if (!visitorListEl || !mgrListEl) return;
 
-      const res = await fetch("/api/ai/history", {
-        headers: { "x-admin-pin": pin }
-      });
-
+      const res = await fetch("/api/ai/history", { headers: { "x-admin-pin": pin } });
       if (res.status === 401) {
         sessionStorage.removeItem("p07_admin_pass");
-        visitorListEl.innerHTML = `<div style="font-size:12px;color:#8A2424;">Invalid Atelier PIN. Click Refresh to try again.</div>`;
+        visitorListEl.innerHTML = `<div style="font-size:12px;">Invalid PIN.</div>`;
         return;
       }
 
@@ -268,17 +242,14 @@
         ? vLogs
             .map(
               (v) => `
-            <div style="padding:12px;border-radius:14px;background:#FAF6F0;border:1px solid #EAE0D0;font-size:12px;">
-              <div style="display:flex;justify-content:space-between;opacity:0.7;font-size:10px;font-weight:700;margin-bottom:5px;">
-                <span>📍 ${v.location || "Visitor"}</span>
-                <span>${new Date(v.createdAt).toLocaleString()}</span>
-              </div>
-              <div style="font-weight:700;margin-bottom:4px;">Client: "${v.userMessage}"</div>
-              <div style="opacity:0.85;">Concierge AI: ${v.aiReply}</div>
+            <div style="padding:10px;border-radius:12px;font-size:12px;">
+              <div style="font-size:10px;font-weight:700;margin-bottom:3px;">${v.location || "Visitor"} • ${new Date(v.createdAt).toLocaleTimeString()}</div>
+              <div style="font-weight:700;">Q: ${v.userMessage}</div>
+              <div>A: ${v.aiReply}</div>
             </div>`
             )
             .join("")
-        : `<div style="font-size:12px;opacity:0.7;">No storefront visitor AI messages recorded yet.</div>`;
+        : `<div style="font-size:12px;">No visitor logs yet.</div>`;
 
       mgrListEl.innerHTML = mLogs.length
         ? mLogs
@@ -286,70 +257,43 @@
             .reverse()
             .map(
               (m) => `
-            <div style="padding:11px 14px;border-radius:14px;background:#FAF6F0;border:1px solid #EAE0D0;font-size:12px;">
-              <div style="font-weight:700;margin-bottom:4px;">You: ${m.userMessage}</div>
-              <div style="white-space:pre-wrap;line-height:1.45;">Gemini: ${m.aiReply}</div>
+            <div style="padding:10px;border-radius:12px;font-size:12px;">
+              <div style="font-weight:700;">You: ${m.userMessage}</div>
+              <div style="white-space:pre-wrap;">AI: ${m.aiReply}</div>
             </div>`
             )
             .join("")
-        : `<div style="padding:12px;border-radius:14px;background:#FAF6F0;border:1px solid #EAE0D0;font-size:12px;">
-            Ask Gemini to draft or add new garments (e.g. <em>"Create a dark brown tailored trench coat at KES 22,000 with 3 pieces in M, L, XL"</em>) or attach a clothing photo below.
-          </div>`;
+        : `<div style="padding:10px;border-radius:12px;font-size:12px;">Describe a garment or attach a photo to draft an item.</div>`;
       mgrListEl.scrollTop = mgrListEl.scrollHeight;
     }
 
     function renderStudioAiPanel() {
       panel.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;">
-          <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;opacity:0.75;margin-bottom:6px;">
-              PRIVATE ATELIER INTELLIGENCE
-            </div>
-            <h3 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:500;">
-              Gemini AI Merchandiser &amp; Client Inquiry History
-            </h3>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="p07-ai-refresh-btn" type="button" style="background:#FAF6F0;color:#321E14;border:1px solid #D8C3A5;border-radius:999px;padding:10px 18px;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;">
-              Refresh History
-            </button>
-          </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+          <h3 style="margin:0;font-size:20px;font-weight:700;">Gemini AI &amp; Visitor Log</h3>
+          <button id="p07-ai-refresh-btn" type="button" style="padding:8px 14px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;">Refresh</button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px;">
-          <!-- Left: Manager AI Merchandiser (Add Clothes) -->
-          <div style="border:1px solid #EAE0D0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;">
-              ✦ Manager AI — Add Clothes &amp; Catalog Assistant
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
+          <div style="border:1px solid #D4D4D8;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Add Clothes via AI</strong>
+            <div id="p07-mgr-chat-logs" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+            <div id="p07-mgr-garment-preview" style="display:none;padding:12px;border-radius:12px;font-size:12px;"></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label for="p07-mgr-ai-photo" style="border:1.5px solid #000;border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;">+ Photo</label>
+              <input id="p07-mgr-ai-photo" type="file" accept="image/*" style="display:none;" />
+              <span id="p07-mgr-photo-name" style="font-size:11px;">No photo</span>
             </div>
-            <div id="p07-mgr-chat-logs" style="max-height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
-
-            <div id="p07-mgr-garment-preview" style="display:none;padding:14px;border-radius:16px;background:#EFE7DA;border:1px solid #D8C3A5;font-size:12px;"></div>
-
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <label for="p07-mgr-ai-photo" style="background:#FAF6F0;color:#321E14;border:1px solid #D8C3A5;border-radius:999px;padding:7px 14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">
-                  + Attach Garment Photo
-                </label>
-                <input id="p07-mgr-ai-photo" type="file" accept="image/*" style="display:none;" />
-                <span id="p07-mgr-photo-name" style="font-size:11px;opacity:0.75;">No photo attached</span>
-              </div>
-              <div style="display:flex;gap:8px;">
-                <input id="p07-mgr-ai-input" type="text" placeholder="Describe a piece to add, or ask Gemini..." style="flex:1;background:#F2ECE1;color:#321E14;border:1px solid #E2D6C3;border-radius:999px;padding:10px 15px;font-size:12px;" />
-                <button id="p07-mgr-ai-send" type="button" style="background:#321E14;color:#FAF6F0;border:none;border-radius:999px;padding:10px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;">
-                  Ask AI
-                </button>
-              </div>
+            <div style="display:flex;gap:6px;">
+              <input id="p07-mgr-ai-input" type="text" placeholder="Item details..." style="flex:1;padding:9px 13px;font-size:12px;" />
+              <button id="p07-mgr-ai-send" type="button" style="padding:9px 16px;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer;">Send</button>
             </div>
           </div>
 
-          <!-- Right: Private Front-End Visitor AI History -->
-          <div style="border:1px solid #EAE0D0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;">
-              🔒 Private Front-End Visitor AI Log (Hidden from Public)
-            </div>
-            <div id="p07-mgr-visitor-logs" style="max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
-              <div style="font-size:12px;opacity:0.7;">Loading private visitor inquiries...</div>
+          <div style="border:1px solid #D4D4D8;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Private Visitor AI History</strong>
+            <div id="p07-mgr-visitor-logs" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:12px;">Loading...</div>
             </div>
           </div>
         </div>
@@ -377,61 +321,40 @@
         if (!pin) return;
 
         sendBtn.disabled = true;
-        sendBtn.textContent = "Thinking...";
+        sendBtn.textContent = "...";
 
         try {
           const res = await fetch("/api/ai/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              mode: "manager",
-              pin,
-              message: msg,
-              imageBase64: pendingImageBase64
-            })
+            body: JSON.stringify({ mode: "manager", pin, message: msg, imageBase64: pendingImageBase64 })
           });
-
           const data = await res.json();
-          if (!res.ok) {
-            alert(data.error || "Gemini AI request failed.");
-            return;
-          }
+          if (!res.ok) { alert(data.error || "Failed."); return; }
 
           promptInp.value = "";
           await loadPrivateHistory();
 
           if (data.suggestedGarment) {
-            lastSuggestedGarment = {
-              ...data.suggestedGarment,
-              imageBase64: pendingImageBase64
-            };
+            lastSuggestedGarment = { ...data.suggestedGarment, imageBase64: pendingImageBase64 };
             previewBox.style.display = "block";
             previewBox.innerHTML = `
-              <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">
-                ✦ AI GARMENT DRAFT READY
-              </div>
-              <div style="font-weight:700;font-size:14px;">${lastSuggestedGarment.title} — KES ${lastSuggestedGarment.price}</div>
-              <div style="font-size:11px;opacity:0.8;margin:4px 0;">Category: ${lastSuggestedGarment.category} • Stock: ${lastSuggestedGarment.piecesAvailable}</div>
-              <div style="margin:6px 0 10px;">${lastSuggestedGarment.description}</div>
-              <button id="p07-publish-ai-garment" type="button" style="background:#321E14;color:#FAF6F0;border:none;border-radius:999px;padding:9px 18px;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;">
-                Publish Garment Directly to Storefront
-              </button>
+              <div style="font-weight:700;">${lastSuggestedGarment.title} • KES ${lastSuggestedGarment.price}</div>
+              <div style="font-size:11px;margin:4px 0 8px;">${lastSuggestedGarment.description}</div>
+              <button id="p07-publish-ai-garment" type="button" style="padding:7px 14px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;">Publish Item</button>
             `;
 
             document.getElementById("p07-publish-ai-garment").onclick = async () => {
               const btn = document.getElementById("p07-publish-ai-garment");
               btn.disabled = true;
-              btn.textContent = "Publishing to Cloud...";
+              btn.textContent = "Saving...";
 
               let imageUrl = "manu.jpeg";
               if (lastSuggestedGarment.imageBase64) {
                 const upRes = await fetch("/api/upload", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    imageData: lastSuggestedGarment.imageBase64,
-                    filename: lastSuggestedGarment.title
-                  })
+                  body: JSON.stringify({ imageData: lastSuggestedGarment.imageBase64, filename: lastSuggestedGarment.title })
                 });
                 const upData = await upRes.json();
                 if (upData.url) imageUrl = upData.url;
@@ -445,7 +368,7 @@
                   category: lastSuggestedGarment.category || "Knitwear",
                   price: Number(lastSuggestedGarment.price) || 15000,
                   piecesAvailable: Number(lastSuggestedGarment.piecesAvailable) || 3,
-                  colors: lastSuggestedGarment.colors || [{ name: "Sand Beige", hex: "#D8C3A5" }],
+                  colors: lastSuggestedGarment.colors || [{ name: "Sand", hex: "#D8C3A5" }],
                   sizes: lastSuggestedGarment.sizes || ["S", "M", "L"],
                   description: lastSuggestedGarment.description || "",
                   image: imageUrl,
@@ -454,37 +377,29 @@
                 })
               });
 
-              btn.textContent = "✓ Published to Live Storefront!";
+              btn.textContent = "✓ Published";
               pendingImageBase64 = null;
-              photoNameEl.textContent = "No photo attached";
+              photoNameEl.textContent = "No photo";
             };
           } else {
             pendingImageBase64 = null;
-            photoNameEl.textContent = "No photo attached";
+            photoNameEl.textContent = "No photo";
           }
         } finally {
           sendBtn.disabled = false;
-          sendBtn.textContent = "Ask AI";
+          sendBtn.textContent = "Send";
         }
       }
 
       sendBtn.onclick = sendManagerPrompt;
-      promptInp.onkeydown = (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          sendManagerPrompt();
-        }
-      };
-
+      promptInp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); sendManagerPrompt(); } };
       loadPrivateHistory();
     }
 
     aiTabBtn.addEventListener("click", () => {
       renderStudioAiPanel();
-
       const dzPanel = document.getElementById("p07-studio-delivery-panel");
       if (dzPanel) dzPanel.style.display = "none";
-
       let sibling = panel.nextElementSibling;
       while (sibling) {
         if (sibling.id !== "p07-studio-delivery-panel") {
@@ -494,7 +409,6 @@
         sibling = sibling.nextElementSibling;
       }
       panel.style.display = "block";
-
       Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
         if (b !== aiTabBtn && !(b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")) {
           b.style.background = "#FAF6F0";
@@ -524,16 +438,9 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      mountVisitorConcierge();
-      mountStudioAiTab();
-    });
-  } else {
-    mountVisitorConcierge();
-    mountStudioAiTab();
-  }
+  document.readyState === "loading"
+    ? document.addEventListener("DOMContentLoaded", () => { mountVisitorConcierge(); mountStudioAiTab(); })
+    : (mountVisitorConcierge(), mountStudioAiTab());
 
-  const obs = new MutationObserver(() => mountStudioAiTab());
-  obs.observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(mountStudioAiTab).observe(document.body, { childList: true, subtree: true });
 })();

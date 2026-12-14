@@ -1,17 +1,17 @@
 (function () {
   let DELIVERY_ZONES = [
-    { name: "Nairobi CBD", keywords: ["nairobi central", "cbd", "upper hill", "ngara"], fee: "KES 250", eta: "Same-Day (2–4 hrs)" },
-    { name: "Westlands / Kilimani / Lavington", keywords: ["westlands", "kilimani", "kileleshwa", "lavington", "parklands", "hurlingham"], fee: "KES 300", eta: "Same-Day (2–4 hrs)" },
-    { name: "Kasarani / Roysambu / Thika Rd", keywords: ["kasarani", "roysambu", "kahawa", "zimmerman", "garden estate", "muthaiga", "thika road"], fee: "KES 350", eta: "Same-Day (3–5 hrs)" },
-    { name: "Eastlands / Kariobangi / Embakasi", keywords: ["kariobangi", "buruburu", "donholm", "umoja", "embakasi", "komarock", "kayole"], fee: "KES 350", eta: "Same-Day (3–5 hrs)" },
-    { name: "South B / South C / Mombasa Rd", keywords: ["south b", "south c", "langata", "lang'ata", "syokimau", "mlolongo", "imara daima"], fee: "KES 350", eta: "Same-Day (3–5 hrs)" },
-    { name: "Karen / Runda / Gigiri", keywords: ["karen", "runda", "gigiri", "rosslyn", "kiserian"], fee: "KES 450", eta: "Same-Day (3–5 hrs)" },
-    { name: "Nairobi Metro (General)", keywords: ["nairobi"], fee: "KES 350", eta: "Same-Day Delivery" },
-    { name: "Kiambu / Thika / Ruiru", keywords: ["kiambu", "thika", "ruiru", "juja", "kikuyu", "limuru"], fee: "KES 450", eta: "Same-Day / Next-Day" },
-    { name: "Mombasa", keywords: ["mombasa", "nyali", "bamburi", "likoni", "changamwe"], fee: "KES 600", eta: "Next-Day Courier" },
-    { name: "Kisumu", keywords: ["kisumu"], fee: "KES 600", eta: "Next-Day Courier" },
-    { name: "Nakuru / Naivasha", keywords: ["nakuru", "naivasha"], fee: "KES 500", eta: "Next-Day Courier" },
-    { name: "Eldoret", keywords: ["eldoret", "uasin gishu"], fee: "KES 600", eta: "Next-Day Courier" }
+    { name: "Nairobi CBD", keywords: ["nairobi central", "cbd", "upper hill", "ngara"], fee: "KES 250", eta: "Same-Day" },
+    { name: "Westlands / Kilimani", keywords: ["westlands", "kilimani", "kileleshwa", "lavington", "parklands"], fee: "KES 300", eta: "Same-Day" },
+    { name: "Kasarani / Thika Rd", keywords: ["kasarani", "roysambu", "kahawa", "zimmerman", "muthaiga"], fee: "KES 350", eta: "Same-Day" },
+    { name: "Eastlands / Embakasi", keywords: ["kariobangi", "buruburu", "donholm", "umoja", "embakasi"], fee: "KES 350", eta: "Same-Day" },
+    { name: "South B / South C", keywords: ["south b", "south c", "langata", "syokimau", "mlolongo"], fee: "KES 350", eta: "Same-Day" },
+    { name: "Karen / Runda / Gigiri", keywords: ["karen", "runda", "gigiri", "rosslyn"], fee: "KES 450", eta: "Same-Day" },
+    { name: "Nairobi Metro", keywords: ["nairobi"], fee: "KES 350", eta: "Same-Day" },
+    { name: "Kiambu / Thika / Ruiru", keywords: ["kiambu", "thika", "ruiru", "juja", "limuru"], fee: "KES 450", eta: "Next-Day" },
+    { name: "Mombasa", keywords: ["mombasa", "nyali", "bamburi"], fee: "KES 600", eta: "Next-Day" },
+    { name: "Kisumu", keywords: ["kisumu"], fee: "KES 600", eta: "Next-Day" },
+    { name: "Nakuru", keywords: ["nakuru", "naivasha"], fee: "KES 500", eta: "Next-Day" },
+    { name: "Eldoret", keywords: ["eldoret"], fee: "KES 600", eta: "Next-Day" }
   ];
 
   let lastDetectedGeo = null;
@@ -22,21 +22,20 @@
     locationText: "Detecting...",
     zone: "",
     fee: "",
-    eta: "",
+    eta: ""
   };
 
-  // 1. Inject Theme Stylesheet (Light stays identical; Dark switches to Dark Brown & White)
   function injectThemeStyles() {
     if (document.getElementById("p07-theme-styles")) return;
     const style = document.createElement("style");
     style.id = "p07-theme-styles";
     style.textContent = `
+      /* THEME 2: DARK ESPRESSO */
       html.p07-dark,
       html.p07-dark body {
         background-color: #1C110B !important;
         color: #FFFFFF !important;
       }
-
       html.p07-dark main,
       html.p07-dark section,
       html.p07-dark header,
@@ -47,167 +46,110 @@
       html.p07-dark [class*="bg-"],
       html.p07-dark [class*="card"],
       html.p07-dark [class*="modal"],
-      html.p07-dark [class*="drawer"],
       html.p07-dark [class*="panel"],
-      html.p07-dark [class*="studio"],
       html.p07-dark [class*="container"] {
         background-color: #261710 !important;
         color: #FFFFFF !important;
         border-color: #462D20 !important;
       }
-
-      html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-theme-footer) {
+      html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box) {
         background-color: #1C110B !important;
         color: #FFFFFF !important;
       }
-
-      html.p07-dark h1,
-      html.p07-dark h2,
-      html.p07-dark h3,
-      html.p07-dark h4,
-      html.p07-dark h5,
-      html.p07-dark h6,
-      html.p07-dark p,
-      html.p07-dark span,
-      html.p07-dark label,
-      html.p07-dark a,
-      html.p07-dark li,
-      html.p07-dark td,
-      html.p07-dark th,
-      html.p07-dark strong,
-      html.p07-dark small,
-      html.p07-dark div {
+      html.p07-dark h1, html.p07-dark h2, html.p07-dark h3, html.p07-dark h4,
+      html.p07-dark p, html.p07-dark span, html.p07-dark label, html.p07-dark a,
+      html.p07-dark li, html.p07-dark td, html.p07-dark th, html.p07-dark div {
         color: #FFFFFF !important;
       }
-
-      html.p07-dark input,
-      html.p07-dark select,
-      html.p07-dark textarea {
+      html.p07-dark input, html.p07-dark select, html.p07-dark textarea {
         background-color: #362218 !important;
         color: #FFFFFF !important;
         border: 1px solid #593A2A !important;
       }
-
-      html.p07-dark input::placeholder,
-      html.p07-dark textarea::placeholder {
-        color: rgba(255, 255, 255, 0.62) !important;
-      }
-
       html.p07-dark button {
         background-color: #3B2418 !important;
         color: #FFFFFF !important;
         border: 1px solid #6B4735 !important;
       }
 
-      html.p07-dark button:hover {
-        background-color: #4D3021 !important;
+      /* THEME 3: MATERIAL 3 MINIMAL DARK (Dark surface, crisp white text, M3 underlines) */
+      html.p07-m3,
+      html.p07-m3 body {
+        background-color: #121212 !important;
+        color: #FFFFFF !important;
+        font-family: 'Roboto', system-ui, -apple-system, sans-serif !important;
+      }
+      html.p07-m3 main,
+      html.p07-m3 section,
+      html.p07-m3 header,
+      html.p07-m3 nav,
+      html.p07-m3 footer,
+      html.p07-m3 article,
+      html.p07-m3 aside,
+      html.p07-m3 [class*="bg-"],
+      html.p07-m3 [class*="card"],
+      html.p07-m3 [class*="modal"],
+      html.p07-m3 [class*="panel"],
+      html.p07-m3 [class*="container"] {
+        background-color: #181818 !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: none !important;
+      }
+      html.p07-m3 body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box) {
+        background-color: #121212 !important;
+        color: #FFFFFF !important;
+      }
+      html.p07-m3 h1, html.p07-m3 h2, html.p07-m3 h3 {
+        color: #FFFFFF !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+        padding-bottom: 6px !important;
+      }
+      html.p07-m3 h4, html.p07-m3 p, html.p07-m3 span, html.p07-m3 label,
+      html.p07-m3 li, html.p07-m3 td, html.p07-m3 th, html.p07-m3 div {
+        color: #FFFFFF !important;
+      }
+      html.p07-m3 a {
+        color: #FFFFFF !important;
+        text-decoration: underline !important;
+        text-underline-offset: 4px !important;
+        text-decoration-thickness: 1.5px !important;
+      }
+      /* Material 3 Filled Underlined Text Fields */
+      html.p07-m3 input,
+      html.p07-m3 select,
+      html.p07-m3 textarea {
+        background-color: #1F1F1F !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+        border-radius: 6px 6px 0 0 !important;
+        outline: none !important;
+      }
+      html.p07-m3 input:focus,
+      html.p07-m3 select:focus,
+      html.p07-m3 textarea:focus {
+        border-bottom: 2px solid #FFFFFF !important;
+        background-color: #262626 !important;
+      }
+      /* Material 3 Outlined / Tonal Buttons */
+      html.p07-m3 button {
+        background-color: #1E1E1E !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255, 255, 255, 0.34) !important;
+        border-radius: 999px !important;
+        box-shadow: none !important;
+      }
+      html.p07-m3 button:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        border-color: #FFFFFF !important;
       }
 
-      html.p07-dark img,
-      html.p07-dark canvas,
-      html.p07-dark svg {
-        filter: none !important;
-      }
-
-      
-/* === SYSTEM-WIDE DIMMED WHITE SURFACES FOR DARK BROWN THEME === */
-html.p07-dark,
-html.p07-dark body {
-  background: #160E09 !important;
-  background-color: #160E09 !important;
-  color: #DFD3C3 !important;
-}
-
-/* Override pure white cards, modals, badges & studio surfaces */
-html.p07-dark .garment-card,
-html.p07-dark .concierge-card,
-html.p07-dark .modal-sheet,
-html.p07-dark .admin-panel,
-html.p07-dark .admin-topbar,
-html.p07-dark .drop-pill-emboss,
-html.p07-dark .scarcity-badge,
-html.p07-dark .sand-pill,
-html.p07-dark .acquire-btn,
-html.p07-dark .dune-summon-btn,
-html.p07-dark .inventory-row,
-html.p07-dark .brand-preview-box,
-html.p07-dark #p07-studio-delivery-panel,
-html.p07-dark [style*="#FFFFFF"],
-html.p07-dark [style*="#ffffff"],
-html.p07-dark [style*="rgb(255, 255, 255)"],
-html.p07-dark [style*="#FAF6F0"],
-html.p07-dark [style*="#FCFBF8"] {
-  background: #241710 !important;
-  background-color: #241710 !important;
-  color: #DFD3C3 !important;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
-}
-
-/* Soften pure white text & inline white colors into warm muted ivory */
-html.p07-dark h1, html.p07-dark h2, html.p07-dark h3, html.p07-dark h4,
-html.p07-dark p, html.p07-dark span, html.p07-dark label, html.p07-dark a,
-html.p07-dark div, html.p07-dark strong, html.p07-dark small,
-html.p07-dark .hero-wordmark,
-html.p07-dark .section-heading,
-html.p07-dark .garment-title,
-html.p07-dark .garment-price,
-html.p07-dark .concierge-person {
-  color: #DFD3C3 !important;
-  text-shadow: none !important;
-}
-
-/* Dimmed form inputs, selects & textareas */
-html.p07-dark input,
-html.p07-dark select,
-html.p07-dark textarea,
-html.p07-dark .sand-input,
-html.p07-dark .sand-select,
-html.p07-dark .sand-textarea,
-html.p07-dark .mini-input,
-html.p07-dark .p07-dz-input {
-  background: #2E1E15 !important;
-  background-color: #2E1E15 !important;
-  color: #DFD3C3 !important;
-}
-
-/* Dimmed buttons & active pills */
-html.p07-dark button,
-html.p07-dark .btn-dark,
-html.p07-dark .btn-soft,
-html.p07-dark .sand-pill.active,
-html.p07-dark .concierge-number,
-html.p07-dark #p07-theme-toggle-btn {
-  background: #362318 !important;
-  background-color: #362318 !important;
-  color: #E6DACB !important;
-}
-
-html.p07-dark button:hover,
-html.p07-dark .acquire-btn:hover:not(:disabled),
-html.p07-dark .dune-summon-btn:hover {
-  background: #472F21 !important;
-  background-color: #472F21 !important;
-  color: #EFE6DA !important;
-}
-
-/* Dimmed top location bar & bottom theme toggle bar */
-html.p07-dark #p07-delivery-bar,
-html.p07-dark #p07-theme-footer {
-  background: #120B07 !important;
-  background-color: #120B07 !important;
-  color: #DFD3C3 !important;
-}
-
-/* Top Delivery Bar Theme Tokens */
+      /* Top Delivery Bar */
       #p07-delivery-bar {
         background: #EFE7DA !important;
         border-bottom: 1px solid #D8C3A5 !important;
-        color: #321E14 !important;
-      }
-      #p07-delivery-bar #p07-loc-label {
-        color: #6E5644 !important;
-      }
-      #p07-delivery-bar #p07-loc-text {
         color: #321E14 !important;
       }
       #p07-delivery-bar #p07-zone-select {
@@ -220,34 +162,27 @@ html.p07-dark #p07-theme-footer {
         color: #FAF6F0 !important;
         border: 1px solid #321E14 !important;
       }
-
       html.p07-dark #p07-delivery-bar {
         background: #160D08 !important;
         border-bottom: 1px solid #3D271C !important;
-        color: #FFFFFF !important;
       }
-      html.p07-dark #p07-delivery-bar #p07-loc-label,
-      html.p07-dark #p07-delivery-bar #p07-loc-text {
-        color: #FFFFFF !important;
-      }
-      html.p07-dark #p07-delivery-bar #p07-zone-select {
+      html.p07-dark #p07-delivery-bar #p07-zone-select,
+      html.p07-dark #p07-delivery-bar #p07-gps-btn {
         background: #2E1C13 !important;
         color: #FFFFFF !important;
         border: 1px solid #593A2A !important;
       }
-      html.p07-dark #p07-delivery-bar #p07-gps-btn {
-        background: #3B2418 !important;
-        color: #FFFFFF !important;
-        border: 1px solid #754E3A !important;
+      html.p07-m3 #p07-delivery-bar {
+        background: #121212 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
       }
 
-      /* Studio Delivery Panel Styling */
+      /* Studio Delivery Panel */
       #p07-studio-delivery-panel {
         background: #FFFFFF;
         border-radius: 24px;
-        padding: 28px;
+        padding: 24px;
         margin-top: 20px;
-        box-shadow: 0 10px 30px rgba(50, 30, 20, 0.06);
         border: 1px solid #EAE0D0;
         color: #321E14;
       }
@@ -255,8 +190,8 @@ html.p07-dark #p07-theme-footer {
         background: #F2ECE1;
         color: #321E14;
         border: 1px solid #E2D6C3;
-        border-radius: 14px;
-        padding: 11px 14px;
+        border-radius: 12px;
+        padding: 10px 12px;
         font-size: 13px;
         width: 100%;
         box-sizing: border-box;
@@ -266,10 +201,10 @@ html.p07-dark #p07-theme-footer {
         color: #FAF6F0;
         border: none;
         border-radius: 999px;
-        padding: 11px 22px;
+        padding: 10px 20px;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         cursor: pointer;
       }
@@ -278,147 +213,126 @@ html.p07-dark #p07-theme-footer {
         color: #321E14;
         border: 1px solid #D8C3A5;
         border-radius: 999px;
-        padding: 11px 20px;
+        padding: 10px 18px;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         cursor: pointer;
       }
-      html.p07-dark #p07-studio-delivery-panel {
-        background: #261710 !important;
-        border-color: #462D20 !important;
-        color: #FFFFFF !important;
-      }
-      html.p07-dark #p07-studio-delivery-panel .p07-dz-input {
-        background: #362218 !important;
-        color: #FFFFFF !important;
-        border-color: #593A2A !important;
-      }
 
-      /* Bottom Theme Toggle Footer */
+      /* Bottom 3-Theme Switcher */
       #p07-theme-footer {
         background: #EFE7DA;
         border-top: 1px solid #D8C3A5;
-        padding: 26px 20px 34px;
+        padding: 22px 16px 28px;
         text-align: center;
         font-family: system-ui, -apple-system, sans-serif;
       }
-      #p07-theme-toggle-btn {
-        background: #321E14;
-        color: #FAF6F0;
-        border: 1px solid #321E14;
+      .p07-theme-pills {
+        display: inline-flex;
+        gap: 6px;
+        padding: 4px;
         border-radius: 999px;
-        padding: 12px 24px;
+        border: 1px solid rgba(50, 30, 20, 0.25);
+        background: rgba(255, 255, 255, 0.5);
+      }
+      .p07-theme-pill {
+        border-radius: 999px;
+        padding: 8px 16px;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.16em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         cursor: pointer;
-        box-shadow: 0 6px 18px rgba(50, 30, 20, 0.14);
-        transition: transform 0.15s ease;
+        border: none;
+        background: transparent;
+        color: #321E14;
       }
-      #p07-theme-toggle-btn:hover {
-        transform: translateY(-1px);
+      .p07-theme-pill.active {
+        background: #321E14 !important;
+        color: #FAF6F0 !important;
       }
       html.p07-dark #p07-theme-footer {
         background: #160D08 !important;
         border-top: 1px solid #3D271C !important;
       }
-      html.p07-dark #p07-theme-toggle-btn {
-        background: #3B2418 !important;
-        color: #FFFFFF !important;
-        border: 1px solid #754E3A !important;
+      html.p07-dark .p07-theme-pills {
+        background: #261710 !important;
+        border-color: #593A2A !important;
+      }
+      html.p07-dark .p07-theme-pill.active {
+        background: #FFFFFF !important;
+        color: #1C110B !important;
+      }
+      html.p07-m3 #p07-theme-footer {
+        background: #121212 !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+      }
+      html.p07-m3 .p07-theme-pills {
+        background: #1A1A1A !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+      }
+      html.p07-m3 .p07-theme-pill.active {
+        background: #FFFFFF !important;
+        color: #121212 !important;
       }
     `;
     document.head.appendChild(style);
   }
 
   function applyTheme(theme) {
-    currentTheme = theme === "dark" ? "dark" : "light";
+    currentTheme = ["light", "dark", "m3"].includes(theme) ? theme : "light";
     localStorage.setItem("p07_theme", currentTheme);
-    document.documentElement.classList.toggle("p07-dark", currentTheme === "dark");
-    const btn = document.getElementById("p07-theme-toggle-btn");
-    if (btn) {
-      btn.textContent =
-        currentTheme === "dark"
-          ? "☀ SWITCH TO LIGHT SAND THEME"
-          : "☾ SWITCH TO DARK BROWN THEME";
-    }
+    document.documentElement.classList.remove("p07-dark", "p07-m3");
+    if (currentTheme === "dark") document.documentElement.classList.add("p07-dark");
+    if (currentTheme === "m3") document.documentElement.classList.add("p07-m3");
+
+    document.querySelectorAll(".p07-theme-pill").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.theme === currentTheme);
+    });
   }
 
   function matchZone(locality = "", city = "", subdivision = "", countryCode = "") {
     if (countryCode && countryCode.toUpperCase() !== "KE") {
-      return {
-        deliverable: false,
-        label: "Outside Kenya — Delivery unavailable here",
-        zone: "",
-        fee: "",
-        eta: "",
-      };
+      return { deliverable: false, label: "Outside Kenya", zone: "", fee: "", eta: "" };
     }
-
     const haystack = `${locality} ${city} ${subdivision}`.toLowerCase();
     const matched = DELIVERY_ZONES.find((z) =>
       (z.keywords || []).some((kw) => kw && haystack.includes(kw.toLowerCase().trim()))
     );
-
     if (matched) {
       return {
         deliverable: true,
-        label: `Delivery Available • ${matched.eta} (${matched.fee})`,
+        label: `${matched.eta} • ${matched.fee}`,
         zone: matched.name,
         fee: matched.fee,
-        eta: matched.eta,
+        eta: matched.eta
       };
     }
-
-    return {
-      deliverable: false,
-      label: "We do not deliver to this location yet",
-      zone: locality || city || "Unknown area",
-      fee: "",
-      eta: "",
-    };
+    return { deliverable: false, label: "Outside delivery zone", zone: locality || city || "Unknown", fee: "", eta: "" };
   }
 
   function initStorefrontEnhancements() {
     injectThemeStyles();
     applyTheme(currentTheme);
 
-    // 2. Build Brand-Matched Top Delivery Location Bar (without standalone Admin button)
     const bar = document.createElement("div");
     bar.id = "p07-delivery-bar";
-    bar.style.cssText = [
-      "padding:10px 20px",
-      "display:flex",
-      "flex-wrap:wrap",
-      "align-items:center",
-      "justify-content:space-between",
-      "gap:10px",
-      "font-family:system-ui,-apple-system,sans-serif",
-      "font-size:12px",
-      "letter-spacing:0.04em",
-      "position:relative",
-      "z-index:999",
-    ].join(";");
+    bar.style.cssText =
+      "padding:8px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-family:system-ui,-apple-system,sans-serif;font-size:12px;position:relative;z-index:999;";
 
     bar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span id="p07-loc-label" style="font-weight:700;letter-spacing:0.12em;text-transform:uppercase;font-size:11px;">📍 DELIVERY LOCATION:</span>
-        <span id="p07-loc-text" style="font-weight:600;">Detecting location...</span>
-        <span id="p07-loc-badge" style="padding:4px 12px;border-radius:999px;font-size:11px;font-weight:600;background:#FAF6F0;color:#321E14;border:1px solid #D8C3A5;">
-          Checking delivery zone...
-        </span>
-      </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <select id="p07-zone-select" style="border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;outline:none;"></select>
-        <button id="p07-gps-btn" type="button" style="border-radius:999px;padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">
-          Use GPS
-        </button>
+        <span id="p07-loc-label" style="font-weight:700;letter-spacing:0.1em;text-transform:uppercase;font-size:11px;">📍 AREA:</span>
+        <span id="p07-loc-text" style="font-weight:600;">Detecting...</span>
+        <span id="p07-loc-badge" style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid #D8C3A5;">Checking...</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <select id="p07-zone-select" style="border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;"></select>
+        <button id="p07-gps-btn" type="button" style="border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;">GPS</button>
       </div>
     `;
-
     document.body.prepend(bar);
 
     const locTextEl = document.getElementById("p07-loc-text");
@@ -428,11 +342,9 @@ html.p07-dark #p07-theme-footer {
 
     function renderZoneOptions() {
       selectEl.innerHTML =
-        `<option value="">Switch delivery area...</option>` +
-        DELIVERY_ZONES.map(
-          (z) => `<option value="${z.name.replace(/"/g, "&quot;")}">${z.name} (${z.fee})</option>`
-        ).join("") +
-        `<option value="OUTSIDE">Other Location (Outside Zone)</option>`;
+        `<option value="">Select area...</option>` +
+        DELIVERY_ZONES.map((z) => `<option value="${z.name.replace(/"/g, "&quot;")}">${z.name} (${z.fee})</option>`).join("") +
+        `<option value="OUTSIDE">Other Area</option>`;
     }
 
     function updateUI(locationLabel, result) {
@@ -442,23 +354,23 @@ html.p07-dark #p07-theme-footer {
         locationText: locationLabel,
         zone: result.zone,
         fee: result.fee,
-        eta: result.eta,
+        eta: result.eta
       };
 
+      const isM3 = document.documentElement.classList.contains("p07-m3");
       const isDark = document.documentElement.classList.contains("p07-dark");
+
       if (result.deliverable) {
         badgeEl.textContent = `✓ ${result.label}`;
-        badgeEl.style.setProperty("background", isDark ? "#1B3829" : "#E3EFE8", "important");
-        badgeEl.style.setProperty("color", isDark ? "#DFD3C3" : "#1B4D36", "important");
-        badgeEl.style.setProperty("border-color", isDark ? "#2F5E46" : "#B6D4C4", "important");
+        badgeEl.style.setProperty("background", isM3 ? "#1E1E1E" : isDark ? "#1B3829" : "#E3EFE8", "important");
+        badgeEl.style.setProperty("color", isM3 || isDark ? "#FFFFFF" : "#1B4D36", "important");
+        badgeEl.style.setProperty("border-color", isM3 ? "rgba(255,255,255,0.4)" : isDark ? "#2F5E46" : "#B6D4C4", "important");
       } else {
         badgeEl.textContent = `✕ ${result.label}`;
-        badgeEl.style.setProperty("background", isDark ? "#4A1C1C" : "#F8E5E5", "important");
-        badgeEl.style.setProperty("color", isDark ? "#DFD3C3" : "#8A2424", "important");
-        badgeEl.style.setProperty("border-color", isDark ? "#732D2D" : "#E4B7B7", "important");
+        badgeEl.style.setProperty("background", isM3 ? "#1E1E1E" : isDark ? "#4A1C1C" : "#F8E5E5", "important");
+        badgeEl.style.setProperty("color", isM3 || isDark ? "#FFFFFF" : "#8A2424", "important");
+        badgeEl.style.setProperty("border-color", isM3 ? "rgba(255,255,255,0.4)" : isDark ? "#732D2D" : "#E4B7B7", "important");
       }
-
-      window.dispatchEvent(new CustomEvent("p07:location-updated", { detail: window.P07Delivery }));
     }
 
     async function loadZonesFromServer() {
@@ -466,20 +378,15 @@ html.p07-dark #p07-theme-footer {
         const res = await fetch("/api/delivery-zones", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            DELIVERY_ZONES = data;
-          }
+          if (Array.isArray(data) && data.length > 0) DELIVERY_ZONES = data;
         }
       } catch (e) {}
       renderZoneOptions();
       if (lastDetectedGeo) {
-        const result = matchZone(
-          lastDetectedGeo.locality,
-          lastDetectedGeo.city,
-          lastDetectedGeo.principalSubdivision,
-          lastDetectedGeo.countryCode
+        updateUI(
+          lastDetectedGeo.place || "Detected",
+          matchZone(lastDetectedGeo.locality, lastDetectedGeo.city, lastDetectedGeo.principalSubdivision, lastDetectedGeo.countryCode)
         );
-        updateUI(lastDetectedGeo.place || "Location detected", result);
       }
     }
 
@@ -487,30 +394,21 @@ html.p07-dark #p07-theme-footer {
       try {
         const res = await fetch(url);
         const data = await res.json();
-        const place = [data.locality, data.city, data.countryName].filter(Boolean).join(", ");
+        const place = [data.locality, data.city].filter(Boolean).join(", ");
         lastDetectedGeo = { ...data, place };
-        const result = matchZone(data.locality, data.city, data.principalSubdivision, data.countryCode);
-        updateUI(place || "Location detected", result);
+        updateUI(place || "Detected", matchZone(data.locality, data.city, data.principalSubdivision, data.countryCode));
       } catch (err) {
-        locTextEl.textContent = "Select your delivery area →";
-        badgeEl.textContent = "Choose zone to verify delivery";
+        locTextEl.textContent = "Choose area →";
       }
     }
 
     function detectLocation() {
-      locTextEl.textContent = "Detecting location...";
+      locTextEl.textContent = "Detecting...";
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const { latitude, longitude } = pos.coords;
-            reverseGeocode(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
-            );
-          },
-          () => {
-            reverseGeocode("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en");
-          },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+          (pos) => reverseGeocode(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=en`),
+          () => reverseGeocode("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en"),
+          { enableHighAccuracy: true, timeout: 8000 }
         );
       } else {
         reverseGeocode("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en");
@@ -521,35 +419,20 @@ html.p07-dark #p07-theme-footer {
       const val = e.target.value;
       if (!val) return;
       if (val === "OUTSIDE") {
-        updateUI("Outside Covered Delivery Zones", {
-          deliverable: false,
-          label: "We do not deliver to this location yet",
-          zone: "Outside Zone",
-          fee: "",
-          eta: "",
-        });
+        updateUI("Outside Zone", { deliverable: false, label: "Outside delivery zone", zone: "Outside", fee: "", eta: "" });
         return;
       }
       const found = DELIVERY_ZONES.find((z) => z.name === val);
       if (found) {
-        updateUI(`${found.name}, Kenya`, {
-          deliverable: true,
-          label: `Delivery Available • ${found.eta} (${found.fee})`,
-          zone: found.name,
-          fee: found.fee,
-          eta: found.eta,
-        });
+        updateUI(found.name, { deliverable: true, label: `${found.eta} • ${found.fee}`, zone: found.name, fee: found.fee, eta: found.eta });
       }
     });
 
     gpsBtn.addEventListener("click", detectLocation);
 
-    // 3. Merge Delivery Locations & Pricing into "Marketplace & Auto-Branding Studio"
     function mountStudioDeliveryTab() {
       if (document.getElementById("p07-studio-dz-tab")) return;
-
-      const allButtons = Array.from(document.querySelectorAll("button"));
-      const settingsBtn = allButtons.find((b) =>
+      const settingsBtn = Array.from(document.querySelectorAll("button")).find((b) =>
         (b.textContent || "").toUpperCase().includes("MARKETPLACE SETTINGS")
       );
       if (!settingsBtn || !settingsBtn.parentElement) return;
@@ -562,18 +445,14 @@ html.p07-dark #p07-theme-footer {
       dzTabBtn.id = "p07-studio-dz-tab";
       dzTabBtn.type = "button";
       dzTabBtn.className = settingsBtn.className;
-      dzTabBtn.textContent = "5. DELIVERY ZONES & FEES";
+      dzTabBtn.textContent = "5. DELIVERY ZONES";
       dzTabBtn.style.cssText =
-        "background:#FAF6F0;color:#321E14;border:1px solid #E2D6C3;border-radius:999px;padding:12px 22px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 12px rgba(50,30,20,0.05);";
+        "background:#FAF6F0;color:#321E14;border:1px solid #E2D6C3;border-radius:999px;padding:12px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;";
 
-      const viewStorefrontBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
+      const viewBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
         (b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")
       );
-      if (viewStorefrontBtn) {
-        tabBar.insertBefore(dzTabBtn, viewStorefrontBtn);
-      } else {
-        tabBar.appendChild(dzTabBtn);
-      }
+      viewBtn ? tabBar.insertBefore(dzTabBtn, viewBtn) : tabBar.appendChild(dzTabBtn);
 
       const panel = document.createElement("div");
       panel.id = "p07-studio-delivery-panel";
@@ -584,23 +463,15 @@ html.p07-dark #p07-theme-footer {
 
       function renderStudioDeliveryPanel() {
         panel.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;">
-            <div>
-              <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;opacity:0.75;margin-bottom:6px;">
-                LOGISTICS &amp; COVERAGE STUDIO
-              </div>
-              <h3 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:500;">
-                Delivery Locations &amp; Pricing
-              </h3>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button id="p07-dz-add" type="button" class="p07-dz-btn-secondary">+ Add Location</button>
-              <button id="p07-dz-save" type="button" class="p07-dz-btn-primary">Save &amp; Publish Live</button>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+            <h3 style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:500;">Delivery Zones &amp; Fees</h3>
+            <div style="display:flex;gap:8px;">
+              <button id="p07-dz-add" type="button" class="p07-dz-btn-secondary">+ Add</button>
+              <button id="p07-dz-save" type="button" class="p07-dz-btn-primary">Save</button>
             </div>
           </div>
-
-          <p id="p07-dz-status" style="font-size:12px;margin:0 0 14px;min-height:18px;font-weight:600;"></p>
-          <div id="p07-dz-rows" style="display:flex;flex-direction:column;gap:12px;"></div>
+          <p id="p07-dz-status" style="font-size:12px;margin:0 0 10px;min-height:16px;font-weight:600;"></p>
+          <div id="p07-dz-rows" style="display:flex;flex-direction:column;gap:10px;"></div>
         `;
 
         const rowsContainer = document.getElementById("p07-dz-rows");
@@ -608,29 +479,13 @@ html.p07-dark #p07-theme-footer {
 
         draft.forEach((zone, idx) => {
           const row = document.createElement("div");
-          row.style.cssText =
-            "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;padding:14px;border-radius:18px;border:1px solid #EAE0D0;";
-
+          row.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center;padding:10px;border-radius:14px;border:1px solid #EAE0D0;";
           row.innerHTML = `
-            <div>
-              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Location Name</label>
-              <input class="p07-dz-input" data-field="name" data-idx="${idx}" placeholder="e.g. Westlands / Kilimani" value="${(zone.name || "").replace(/"/g, "&quot;")}" />
-            </div>
-            <div>
-              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Auto-Detect Keywords</label>
-              <input class="p07-dz-input" data-field="keywords" data-idx="${idx}" placeholder="westlands, kilimani" value="${(zone.keywords || []).join(", ").replace(/"/g, "&quot;")}" />
-            </div>
-            <div>
-              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Delivery Fee</label>
-              <input class="p07-dz-input" data-field="fee" data-idx="${idx}" placeholder="KES 300" value="${(zone.fee || "").replace(/"/g, "&quot;")}" />
-            </div>
-            <div>
-              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Delivery Time</label>
-              <input class="p07-dz-input" data-field="eta" data-idx="${idx}" placeholder="Same-Day (2–4 hrs)" value="${(zone.eta || "").replace(/"/g, "&quot;")}" />
-            </div>
-            <div style="display:flex;justify-content:flex-end;">
-              <button type="button" data-del="${idx}" class="p07-dz-btn-secondary" style="padding:10px 14px;">Remove</button>
-            </div>
+            <input class="p07-dz-input" data-field="name" data-idx="${idx}" placeholder="Area" value="${(zone.name || "").replace(/"/g, "&quot;")}" />
+            <input class="p07-dz-input" data-field="keywords" data-idx="${idx}" placeholder="Keywords" value="${(zone.keywords || []).join(", ").replace(/"/g, "&quot;")}" />
+            <input class="p07-dz-input" data-field="fee" data-idx="${idx}" placeholder="Fee" value="${(zone.fee || "").replace(/"/g, "&quot;")}" />
+            <input class="p07-dz-input" data-field="eta" data-idx="${idx}" placeholder="ETA" value="${(zone.eta || "").replace(/"/g, "&quot;")}" />
+            <button type="button" data-del="${idx}" class="p07-dz-btn-secondary" style="padding:8px 12px;">✕</button>
           `;
           rowsContainer.appendChild(row);
         });
@@ -638,84 +493,51 @@ html.p07-dark #p07-theme-footer {
         rowsContainer.querySelectorAll("input").forEach((inp) => {
           inp.addEventListener("input", (e) => {
             const i = Number(e.target.dataset.idx);
-            const field = e.target.dataset.field;
-            if (field === "keywords") {
-              draft[i].keywords = e.target.value
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean);
-            } else {
-              draft[i][field] = e.target.value;
-            }
+            const f = e.target.dataset.field;
+            draft[i][f] = f === "keywords" ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean) : e.target.value;
           });
         });
 
         rowsContainer.querySelectorAll("button[data-del]").forEach((btn) => {
           btn.addEventListener("click", (e) => {
-            const i = Number(e.target.dataset.del);
-            draft.splice(i, 1);
+            draft.splice(Number(e.target.dataset.del), 1);
             renderStudioDeliveryPanel();
           });
         });
 
         document.getElementById("p07-dz-add").onclick = () => {
-          draft.push({ name: "", keywords: [], fee: "KES 350", eta: "Same-Day Delivery" });
+          draft.push({ name: "", keywords: [], fee: "KES 350", eta: "Same-Day" });
           renderStudioDeliveryPanel();
         };
 
         document.getElementById("p07-dz-save").onclick = async () => {
           const cleaned = draft.filter((z) => z.name && z.name.trim());
           let pass = sessionStorage.getItem("p07_admin_pass") || "";
-
-          async function submitZones(passwordToUse) {
-            return fetch("/api/delivery-zones", {
+          const send = (p) =>
+            fetch("/api/delivery-zones", {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-admin-password": passwordToUse,
-              },
-              body: JSON.stringify({ zones: cleaned }),
+              headers: { "Content-Type": "application/json", "x-admin-password": p },
+              body: JSON.stringify({ zones: cleaned })
             });
-          }
 
-          statusEl.textContent = "Saving delivery zones...";
-          let res = await submitZones(pass);
-
+          statusEl.textContent = "Saving...";
+          let res = await send(pass);
           if (res.status === 401) {
-            pass = prompt("Confirm Studio Admin Password to publish delivery fees:");
-            if (!pass) {
-              statusEl.textContent = "Save cancelled.";
-              return;
-            }
-            res = await submitZones(pass);
+            pass = prompt("Atelier PIN:") || "";
+            if (!pass) { statusEl.textContent = ""; return; }
+            res = await send(pass);
           }
-
-          if (!res.ok) {
-            statusEl.textContent = "Could not save — please check your admin password.";
-            return;
-          }
-
+          if (!res.ok) { statusEl.textContent = "Invalid PIN."; return; }
           sessionStorage.setItem("p07_admin_pass", pass);
           DELIVERY_ZONES = cleaned;
           renderZoneOptions();
-          if (lastDetectedGeo) {
-            const result = matchZone(
-              lastDetectedGeo.locality,
-              lastDetectedGeo.city,
-              lastDetectedGeo.principalSubdivision,
-              lastDetectedGeo.countryCode
-            );
-            updateUI(lastDetectedGeo.place || "Location detected", result);
-          }
-          statusEl.textContent = "✓ Delivery locations & prices published live!";
+          statusEl.textContent = "✓ Saved.";
         };
       }
 
       dzTabBtn.addEventListener("click", () => {
         draft = JSON.parse(JSON.stringify(DELIVERY_ZONES));
         renderStudioDeliveryPanel();
-
-        // Hide sibling studio panels while viewing Delivery Zones
         let sibling = panel.nextElementSibling;
         while (sibling) {
           sibling.dataset.p07PrevDisplay = sibling.style.display || "";
@@ -723,7 +545,6 @@ html.p07-dark #p07-theme-footer {
           sibling = sibling.nextElementSibling;
         }
         panel.style.display = "block";
-
         Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
           if (b !== dzTabBtn && !(b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")) {
             b.style.background = "#FAF6F0";
@@ -734,7 +555,6 @@ html.p07-dark #p07-theme-footer {
         dzTabBtn.style.color = "#FAF6F0";
       });
 
-      // Restore native studio panels when clicking any original studio tab
       Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
         if (b === dzTabBtn) return;
         b.addEventListener("click", () => {
@@ -743,64 +563,53 @@ html.p07-dark #p07-theme-footer {
           dzTabBtn.style.color = "#321E14";
           let sibling = panel.nextElementSibling;
           while (sibling) {
-            if ("p07PrevDisplay" in sibling.dataset) {
-              sibling.style.display = sibling.dataset.p07PrevDisplay;
-            }
+            if ("p07PrevDisplay" in sibling.dataset) sibling.style.display = sibling.dataset.p07PrevDisplay;
             sibling = sibling.nextElementSibling;
           }
         });
       });
     }
 
-    // 4. Add Dark / Light Theme Toggle Button at the Bottom of the Homepage
     function mountBottomThemeToggle() {
       if (document.getElementById("p07-theme-footer")) return;
       const footerBar = document.createElement("div");
       footerBar.id = "p07-theme-footer";
       footerBar.innerHTML = `
-        <div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;opacity:0.72;margin-bottom:10px;">
-          P07EN7IAL APPEARANCE
+        <div class="p07-theme-pills" role="group" aria-label="Theme">
+          <button type="button" class="p07-theme-pill" data-theme="light">Sand</button>
+          <button type="button" class="p07-theme-pill" data-theme="dark">Espresso</button>
+          <button type="button" class="p07-theme-pill" data-theme="m3">Minimal Dark</button>
         </div>
-        <button id="p07-theme-toggle-btn" type="button">
-          ${currentTheme === "dark" ? "☀ SWITCH TO LIGHT SAND THEME" : "☾ SWITCH TO DARK BROWN THEME"}
-        </button>
       `;
       document.body.appendChild(footerBar);
+      applyTheme(currentTheme);
 
-      document.getElementById("p07-theme-toggle-btn").addEventListener("click", () => {
-        const next = document.documentElement.classList.contains("p07-dark") ? "light" : "dark";
-        applyTheme(next);
-        if (lastDetectedGeo) {
-          const result = matchZone(
-            lastDetectedGeo.locality,
-            lastDetectedGeo.city,
-            lastDetectedGeo.principalSubdivision,
-            lastDetectedGeo.countryCode
-          );
-          updateUI(lastDetectedGeo.place || "Location detected", result);
-        }
+      footerBar.querySelectorAll(".p07-theme-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyTheme(btn.dataset.theme);
+          if (lastDetectedGeo) {
+            updateUI(
+              lastDetectedGeo.place || "Detected",
+              matchZone(lastDetectedGeo.locality, lastDetectedGeo.city, lastDetectedGeo.principalSubdivision, lastDetectedGeo.countryCode)
+            );
+          }
+        });
       });
     }
 
-    // Block checkout/order clicks when outside delivery zones
     document.addEventListener(
       "click",
       (e) => {
         const btn = e.target.closest("button, a");
         if (!btn) return;
         const label = (btn.textContent || "").toLowerCase();
-        const isOrderAction =
-          label.includes("checkout") ||
-          label.includes("place order") ||
-          label.includes("complete order") ||
-          label.includes("order via whatsapp");
-
-        if (isOrderAction && !window.P07Delivery.deliverable) {
+        if (
+          (label.includes("checkout") || label.includes("place order") || label.includes("complete order") || label.includes("order via whatsapp")) &&
+          !window.P07Delivery.deliverable
+        ) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          alert(
-            `Sorry, P07EN7IAL does not deliver to "${window.P07Delivery.locationText}" yet. Please switch to a supported delivery area at the top bar.`
-          );
+          alert(`Delivery unavailable for "${window.P07Delivery.locationText}". Select a covered area above.`);
         }
       },
       true
@@ -811,15 +620,10 @@ html.p07-dark #p07-theme-footer {
     detectLocation();
     mountStudioDeliveryTab();
     mountBottomThemeToggle();
-
-    // Watch for Studio opening dynamically if user navigates into it later
-    const observer = new MutationObserver(() => mountStudioDeliveryTab());
-    observer.observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(mountStudioDeliveryTab).observe(document.body, { childList: true, subtree: true });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initStorefrontEnhancements);
-  } else {
-    initStorefrontEnhancements();
-  }
+  document.readyState === "loading"
+    ? document.addEventListener("DOMContentLoaded", initStorefrontEnhancements)
+    : initStorefrontEnhancements();
 })();

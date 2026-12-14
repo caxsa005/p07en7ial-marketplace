@@ -4,41 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Google Search & SEO -->
-<meta name="description" content="P07EN7IAL — For The Better. Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
+<meta name="description" content="P07ENTIAL — For The Better. Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
 <link rel="canonical" href="https://p07en7ial-marketplace.onrender.com/" />
 
 <!-- WhatsApp, Instagram & Facebook (Open Graph) -->
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="P07EN7IAL" />
-<meta property="og:title" content="P07EN7IAL — For The Better" />
+<meta property="og:site_name" content="P07ENTIAL" />
+<meta property="og:title" content="P07ENTIAL — For The Better" />
 <meta property="og:description" content="Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
 <meta property="og:url" content="https://p07en7ial-marketplace.onrender.com/" />
 <meta property="og:image" content="https://p07en7ial-marketplace.onrender.com/manu.jpeg" />
 
 <!-- X / Twitter Preview Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="P07EN7IAL — For The Better" />
+<meta name="twitter:title" content="P07ENTIAL — For The Better" />
 <meta name="twitter:description" content="Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
 <meta name="twitter:image" content="https://p07en7ial-marketplace.onrender.com/manu.jpeg" />
   <!-- Google Search & SEO -->
-<meta name="description" content="P07EN7IAL — For The Better. Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
+<meta name="description" content="P07ENTIAL — For The Better. Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
 <link rel="canonical" href="https://p07en7ial-marketplace.onrender.com/" />
 
 <!-- WhatsApp, Instagram & Facebook (Open Graph) -->
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="P07EN7IAL" />
-<meta property="og:title" content="P07EN7IAL — For The Better" />
+<meta property="og:site_name" content="P07ENTIAL" />
+<meta property="og:title" content="P07ENTIAL — For The Better" />
 <meta property="og:description" content="Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
 <meta property="og:url" content="https://p07en7ial-marketplace.onrender.com/" />
 <meta property="og:image" content="https://p07en7ial-marketplace.onrender.com/manu.jpeg" />
 
 <!-- X / Twitter Preview Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="P07EN7IAL — For The Better" />
+<meta name="twitter:title" content="P07ENTIAL — For The Better" />
 <meta name="twitter:description" content="Curated luxury fashion, signature pieces, and exclusive marketplace drops." />
 <meta name="twitter:image" content="https://p07en7ial-marketplace.onrender.com/manu.jpeg" />
   <meta name="google-site-verification" content="WTh-Gn5MGqc0fUbqLvn4JgOX4EECnsgq_6aW5yGQ2bU" />
-  <title>P07EN7IAL — For The Better</title>
+  <title>P07ENTIAL — For The Better</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -824,6 +824,84 @@ html.p07-dark .hero-3d-suit {
 </style>
   <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
   <link rel="apple-touch-icon" href="/favicon.jpeg" />
+
+<style id="p07-hide-mgr-style">
+  body:not(.p07-mgr-unlocked) [data-p07-mgr-trigger] {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  function tagManagerButtons() {
+    document.querySelectorAll('button, a').forEach((el) => {
+      if (el.closest('#p07-studio-delivery-panel') || el.closest('#p07-studio-ai-panel') || el.closest('#p07-bulk-uploader-card')) return;
+      const t = (el.textContent || '').trim().toLowerCase();
+      if (
+        t === 'admin' ||
+        t === 'manager' ||
+        t === 'studio' ||
+        t === 'atelier login' ||
+        t === 'manager login' ||
+        t === 'admin login' ||
+        t === 'owner login' ||
+        t.includes('studio login') ||
+        t.includes('manager access')
+      ) {
+        el.setAttribute('data-p07-mgr-trigger', '1');
+      }
+    });
+  }
+
+  function unlockManager(openImmediately) {
+    document.body.classList.add('p07-mgr-unlocked');
+    sessionStorage.setItem('p07_mgr_revealed', '1');
+    tagManagerButtons();
+    if (openImmediately) {
+      const btn = document.querySelector('[data-p07-mgr-trigger]');
+      if (btn) btn.click();
+    }
+  }
+
+  window.P07UnlockManager = unlockManager;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    tagManagerButtons();
+    if (
+      sessionStorage.getItem('p07_mgr_revealed') === '1' ||
+      sessionStorage.getItem('p07_admin_pass') ||
+      location.hash === '#studio' ||
+      location.hash === '#manage' ||
+      new URLSearchParams(location.search).get('admin') === '1'
+    ) {
+      unlockManager(location.hash === '#studio' || location.hash === '#manage');
+    }
+
+    let taps = 0;
+    let tapTimer = null;
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#p07-theme-footer') || e.target.closest('header') || e.target.closest('nav')) {
+        if (e.target.closest('button, input, select, a')) return;
+        taps++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { taps = 0; }, 2000);
+        if (taps >= 5) {
+          taps = 0;
+          unlockManager(true);
+        }
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.altKey && e.key.toLowerCase() === 'm') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l')) {
+      e.preventDefault();
+      unlockManager(true);
+    }
+  });
+
+  new MutationObserver(tagManagerButtons).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </head>
 <body>
 
@@ -837,8 +915,8 @@ html.p07-dark .hero-3d-suit {
         <img src="/tailoring-suit.jpeg" alt="" class="hero-3d-suit" />
       </div>
       <div class="zoom-node visible">
-        <div class="drop-pill-emboss" id="ui-drop-notice">COLLECTION 01 — LIMITED PRIVATE RELEASE</div>
-        <h1 class="hero-wordmark" id="ui-brand-name">P07EN7IAL</h1>
+        <div class="drop-pill-emboss" id="ui-drop-notice">COLLECTION 01</div>
+        <h1 class="hero-wordmark" id="ui-brand-name">P07ENTIAL</h1>
         <p class="hero-motto" id="ui-catchphrase">For The Better</p>
         <p class="hero-copy">
           Sculpted silhouettes pressed to architectural stillness. Curated apparel, footwear,
@@ -873,7 +951,7 @@ html.p07-dark .hero-3d-suit {
         <h2 class="concierge-person" id="ui-concierge-name">PETER PASCAL</h2>
         <p style="color: var(--chocolate-muted); max-width: 460px; margin: 0 auto; line-height: 1.7;">
           Every piece is individually verified and dispatched through private client services.
-          <span id="ui-delivery-note">Complimentary Private Courier in Nairobi</span>.
+          <span id="ui-delivery-note">Nairobi Courier</span>.
         </p>
         <a href="tel:0798312736" class="concierge-number" id="ui-concierge-phone">0798312736</a>
         <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.5rem; color: var(--chocolate-soft); letter-spacing: 0.2em;" id="ui-footer-motto">
@@ -891,7 +969,7 @@ html.p07-dark .hero-3d-suit {
       <line x1="30" y1="30" x2="43" y2="17" stroke="#E8DFB8" stroke-width="2.6" stroke-linecap="round"/>
       <circle cx="30" cy="30" r="3.6" fill="#D4AF37"/>
     </svg>
-    <span>P07EN7IAL</span>
+    <span>P07ENTIAL</span>
   </button>
 
   <!-- CLIENT RESERVATION MODAL -->
@@ -944,8 +1022,8 @@ html.p07-dark .hero-3d-suit {
   <div class="admin-workspace" id="admin-workspace">
     <div class="admin-topbar">
       <div>
-        <span class="section-kicker" style="margin-bottom: 0.2rem;">P07EN7IAL Command Center</span>
-        <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 2rem;">Marketplace & Auto-Branding Studio</h2>
+        <span class="section-kicker" style="margin-bottom: 0.2rem;">P07ENTIAL Command Center</span>
+        <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 2rem;">Atelier Studio</h2>
       </div>
       <div class="admin-tabs">
         <button class="sand-pill active" data-tab="tab-upload">1. Upload & Auto-Brand</button>
@@ -956,16 +1034,16 @@ html.p07-dark .hero-3d-suit {
       </div>
     </div>
 
-    <!-- TAB 1: UPLOAD & AUTOMATIC P07EN7IAL LOGO BRANDING -->
+    <!-- TAB 1: UPLOAD & AUTOMATIC P07ENTIAL LOGO BRANDING -->
     <div id="tab-upload" class="admin-tab-content">
       <div class="admin-grid">
         <div class="admin-panel">
           <span class="section-kicker">New Design Entry</span>
-          <h3 class="garment-title" style="margin-bottom: 1.4rem;">Publish Garment to Storefront</h3>
+          <h3 class="garment-title" style="margin-bottom: 1.4rem;">Publish Item</h3>
 
           <form id="new-product-form">
             <div class="field-group">
-              <label class="field-label">Upload Clothing / Shoe / Bag Photo</label>
+              <label class="field-label">ITEM PHOTO</label>
               <input type="file" accept="image/*" class="sand-input" id="raw-photo-input" required />
             </div>
 
@@ -1016,7 +1094,7 @@ html.p07-dark .hero-3d-suit {
             </div>
 
             <div class="field-group">
-              <label class="field-label">Available Colors (Name:Hex comma separated)</label>
+              <label class="field-label">COLORS (NAME:#HEX)</label>
               <input type="text" class="sand-input" id="prod-colors" value="Sand Beige:#D8C3A5, Chocolate Brown:#3B2314, Ivory White:#FCFBF8" />
             </div>
 
@@ -1037,13 +1115,13 @@ html.p07-dark .hero-3d-suit {
         </div>
 
         <div class="admin-panel">
-          <span class="section-kicker">Automatic Brand Seal Engine</span>
-          <h3 class="garment-title" style="margin-bottom: 1rem;">Live Branded Output Preview</h3>
+          <span class="section-kicker">BRAND SEAL</span>
+          <h3 class="garment-title" style="margin-bottom: 1rem;">Seal Preview</h3>
           <div class="brand-preview-box">
             <canvas id="branding-canvas" width="800" height="1000"></canvas>
           </div>
           <p style="font-size: 0.85rem; color: var(--chocolate-muted); margin-bottom: 1rem; line-height: 1.6;">
-            Every uploaded photo is automatically stamped with the official <strong>P07EN7IAL</strong> circular gauge emblem before entering the marketplace.
+            Every uploaded photo is automatically stamped with the official <strong>P07ENTIAL</strong> circular gauge emblem before entering the marketplace.
           </p>
           <button type="button" class="btn-soft" id="download-branded-btn" style="width: 100%;">
             Download Auto-Branded Image
@@ -1122,13 +1200,13 @@ html.p07-dark .hero-3d-suit {
     // =========================================================
     const DEFAULT_STATE = {
       settings: {
-        brandName: 'P07EN7IAL',
+        brandName: 'P07ENTIAL',
         catchphrase: 'For The Better',
         conciergeName: 'PETER PASCAL',
         conciergePhone: '0798312736',
         currency: 'KES',
-        deliveryNote: 'Complimentary Private Courier in Nairobi',
-        dropNotice: 'COLLECTION 01 — LIMITED PRIVATE RELEASE',
+        deliveryNote: 'Nairobi Courier',
+        dropNotice: 'COLLECTION 01',
         adminPin: '0798'
       },
       products: [
@@ -1209,7 +1287,7 @@ html.p07-dark .hero-3d-suit {
     }
 
     // =========================================================
-    // 2. AUTOMATIC P07EN7IAL LOGO BRANDING ENGINE (Canvas)
+    // 2. AUTOMATIC P07ENTIAL LOGO BRANDING ENGINE (Canvas)
     // =========================================================
     const brandCanvas = document.getElementById('branding-canvas');
     const bCtx = brandCanvas.getContext('2d');
@@ -1343,7 +1421,7 @@ html.p07-dark .hero-3d-suit {
 
     document.getElementById('download-branded-btn').addEventListener('click', () => {
       const link = document.createElement('a');
-      link.download = `P07EN7IAL_Branded_${Date.now()}.jpg`;
+      link.download = `P07ENTIAL_Branded_${Date.now()}.jpg`;
       link.href = brandCanvas.toDataURL('image/jpeg', 0.92);
       link.click();
     });
@@ -1399,7 +1477,7 @@ html.p07-dark .hero-3d-suit {
         return `
           <article class="garment-card zoom-node visible">
             <div class="garment-media">
-              <img src="${item.image}" alt="${item.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22500%22><rect width=%22400%22 height=%22500%22 fill=%22%23DFCEB2%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%233B2314%22 font-family=%22serif%22 font-size=%2228%22>P07EN7IAL</text></svg>'" />
+              <img src="${item.image}" alt="${item.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22500%22><rect width=%22400%22 height=%22500%22 fill=%22%23DFCEB2%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%233B2314%22 font-family=%22serif%22 font-size=%2228%22>P07ENTIAL</text></svg>'" />
               <span class="scarcity-badge ${soldOut ? 'sold-out' : ''}">${badgeText}</span>
             </div>
             <div class="garment-body">
@@ -1525,7 +1603,7 @@ html.p07-dark .hero-3d-suit {
       saveLocal();
       renderAll();
       e.target.reset();
-      alert('Auto-branded design published live to the P07EN7IAL storefront.');
+      alert('Auto-branded design published live to the P07ENTIAL storefront.');
     });
 
     window.quickUpdateProduct = async function(id, field, value) {
