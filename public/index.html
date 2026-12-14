@@ -841,6 +841,8 @@ html.p07-dark .hero-3d-suit {
 
 
 
+
+
 <style id="p07-hide-mgr-style">
   [data-p07-studio-origin] {
     display: none !important;
@@ -917,7 +919,7 @@ html.p07-dark .hero-3d-suit {
     btn.style.setProperty('pointer-events', 'none', 'important');
   }
 
-  function hideStudioButtons() {
+  function hideFloatingCornerButtons() {
     if (window.P07IsStudioUnlocked()) return;
 
     const candidates = document.querySelectorAll('button, a, [role="button"]');
@@ -943,33 +945,33 @@ html.p07-dark .hero-3d-suit {
         continue;
       }
 
-      // Catch the circular dial icon button in the bottom-right corner above Bag
+      // Hide any circular dial icon sitting in the bottom-right corner
       const rect = el.getBoundingClientRect();
       if (
         rect.width > 0 &&
-        rect.width <= 120 &&
+        rect.width <= 110 &&
         rect.height > 0 &&
-        rect.height <= 120 &&
-        rect.right >= window.innerWidth - 180 &&
-        rect.bottom >= window.innerHeight - 220
+        rect.height <= 110 &&
+        rect.right >= window.innerWidth - 160 &&
+        rect.bottom >= window.innerHeight - 160
       ) {
         markAndHide(el);
       }
     }
   }
 
-  let hideScheduled = false;
-  function scheduleHideStudioButtons() {
-    if (hideScheduled) return;
-    hideScheduled = true;
+  let hidePending = false;
+  function scheduleHide() {
+    if (hidePending) return;
+    hidePending = true;
     requestAnimationFrame(() => {
-      hideScheduled = false;
-      hideStudioButtons();
+      hidePending = false;
+      hideFloatingCornerButtons();
     });
   }
 
   window.P07OpenHiddenStudio = function () {
-    hideStudioButtons();
+    hideFloatingCornerButtons();
     const origins = document.querySelectorAll('[data-p07-studio-origin="1"]');
     origins.forEach((originBtn) => {
       originBtn.style.setProperty('display', 'inline-flex', 'important');
@@ -981,8 +983,8 @@ html.p07-dark .hero-3d-suit {
     });
   };
 
-  document.addEventListener('DOMContentLoaded', scheduleHideStudioButtons);
-  window.addEventListener('load', scheduleHideStudioButtons);
+  document.addEventListener('DOMContentLoaded', scheduleHide);
+  window.addEventListener('load', scheduleHide);
 
   window.addEventListener(
     'keydown',
@@ -997,10 +999,7 @@ html.p07-dark .hero-3d-suit {
     true
   );
 
-  new MutationObserver(scheduleHideStudioButtons).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
+  new MutationObserver(scheduleHide).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </head>

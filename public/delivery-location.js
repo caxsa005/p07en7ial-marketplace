@@ -30,7 +30,7 @@
     const style = document.createElement("style");
     style.id = "p07-theme-styles";
     style.textContent = `
-      /* THEME 1: MATTE WARM SAND */
+      /* THEME 1: MATTE WARM SAND (Eliminate white concierge card & white glow) */
       html:not(.p07-dark):not(.p07-m3),
       html:not(.p07-dark):not(.p07-m3) body {
         background-color: #E5DBC9 !important;
@@ -47,9 +47,10 @@
         background-color: #DDD1BE !important;
         border-color: #C2B198 !important;
         color: #321E14 !important;
+        box-shadow: 0 12px 30px rgba(50, 30, 20, 0.12) !important;
       }
 
-      /* THEME 2: DARK ESPRESSO */
+      /* THEME 2: DARK ESPRESSO (Eliminate white/cream glow around concierge card) */
       html.p07-dark,
       html.p07-dark body {
         background-color: #1A0F0A !important;
@@ -75,6 +76,7 @@
         background-color: #1E120C !important;
         color: #EFE8E0 !important;
         border-color: #462D20 !important;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45) !important;
       }
       html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-search-bar-wrap):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
         background-color: #1A0F0A !important;
@@ -239,23 +241,24 @@
         cursor: pointer;
       }
 
-      /* Bottom 3-Theme Switcher */
-      #p07-theme-footer {
-        background: #DCD0BD;
-        border-top: 1px solid #C6B69E;
+      /* Bottom 3-Theme Switcher — high specificity so dark themes never leave a beige strip */
+      body > #p07-theme-footer {
+        background: #DCD0BD !important;
+        background-color: #DCD0BD !important;
+        border-top: 1px solid #C6B69E !important;
         padding: 22px 16px 28px;
         text-align: center;
         font-family: system-ui, -apple-system, sans-serif;
       }
-      .p07-theme-pills {
+      body > #p07-theme-footer .p07-theme-pills {
         display: inline-flex;
         gap: 6px;
         padding: 4px;
         border-radius: 999px;
         border: 1px solid rgba(50, 30, 20, 0.25);
-        background: rgba(231, 221, 208, 0.75);
+        background: rgba(231, 221, 208, 0.85) !important;
       }
-      .p07-theme-pill {
+      body > #p07-theme-footer .p07-theme-pill {
         border-radius: 999px;
         padding: 8px 16px;
         font-size: 11px;
@@ -264,34 +267,44 @@
         text-transform: uppercase;
         cursor: pointer;
         border: none;
-        background: transparent;
-        color: #321E14;
+        background: transparent !important;
+        color: #321E14 !important;
       }
-      .p07-theme-pill.active {
+      body > #p07-theme-footer .p07-theme-pill.active {
         background: #321E14 !important;
         color: #EFE8E0 !important;
       }
-      html.p07-dark #p07-theme-footer {
+
+      html.p07-dark body > #p07-theme-footer {
         background: #140B07 !important;
+        background-color: #140B07 !important;
         border-top: 1px solid #3D271C !important;
       }
-      html.p07-dark .p07-theme-pills {
+      html.p07-dark body > #p07-theme-footer .p07-theme-pills {
         background: #24150E !important;
         border-color: #593A2A !important;
       }
-      html.p07-dark .p07-theme-pill.active {
+      html.p07-dark body > #p07-theme-footer .p07-theme-pill {
+        color: #EFE8E0 !important;
+      }
+      html.p07-dark body > #p07-theme-footer .p07-theme-pill.active {
         background: #DDD1BE !important;
         color: #1A0F0A !important;
       }
-      html.p07-m3 #p07-theme-footer {
+
+      html.p07-m3 body > #p07-theme-footer {
         background: #121212 !important;
+        background-color: #121212 !important;
         border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
       }
-      html.p07-m3 .p07-theme-pills {
+      html.p07-m3 body > #p07-theme-footer .p07-theme-pills {
         background: #1A1A1A !important;
         border: 1px solid rgba(255, 255, 255, 0.28) !important;
       }
-      html.p07-m3 .p07-theme-pill.active {
+      html.p07-m3 body > #p07-theme-footer .p07-theme-pill {
+        color: #E8E3DE !important;
+      }
+      html.p07-m3 body > #p07-theme-footer .p07-theme-pill.active {
         background: #D6D1CC !important;
         color: #121212 !important;
       }
@@ -299,7 +312,8 @@
     document.head.appendChild(style);
   }
 
-  function dimBadgesAndModals() {
+  function dimBadgesAndConciergeCard() {
+    // 1. Dim availability badges
     const badges = document.querySelectorAll("span, div");
     for (let i = 0; i < badges.length; i++) {
       const el = badges[i];
@@ -315,7 +329,25 @@
       }
     }
 
-    // Dim inline cream/white backgrounds on modals (e.g., 7i Shuffle modal)
+    // 2. Dim the PETER PASCAL concierge card and strip its bright white glow
+    const headings = document.querySelectorAll("h1, h2, h3, div, p");
+    for (let i = 0; i < headings.length; i++) {
+      const el = headings[i];
+      if ((el.textContent || "").trim().toUpperCase() === "PETER PASCAL") {
+        let card = el.parentElement;
+        while (card && card !== document.body && card.tagName !== "SECTION") {
+          const rect = card.getBoundingClientRect();
+          if (rect.width >= 260 && rect.width <= 900 && rect.height >= 160) {
+            card.dataset.p07Dimmed = "1";
+            break;
+          }
+          card = card.parentElement;
+        }
+        break;
+      }
+    }
+
+    // 3. Dim inline cream/white backgrounds on modals (e.g., 7i Shuffle modal)
     const inlineStyled = document.querySelectorAll("[style*='background']");
     for (let i = 0; i < inlineStyled.length; i++) {
       const el = inlineStyled[i];
@@ -684,7 +716,7 @@
     detectLocation();
     mountStudioDeliveryTab();
     mountBottomThemeToggle();
-    dimBadgesAndModals();
+    dimBadgesAndConciergeCard();
 
     let scheduled = false;
     new MutationObserver(() => {
@@ -693,7 +725,7 @@
       requestAnimationFrame(() => {
         scheduled = false;
         mountStudioDeliveryTab();
-        dimBadgesAndModals();
+        dimBadgesAndConciergeCard();
       });
     }).observe(document.body, { childList: true, subtree: true });
   }
