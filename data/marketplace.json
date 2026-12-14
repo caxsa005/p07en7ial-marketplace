@@ -1,0 +1,144 @@
+{
+  "settings": {
+    "brandName": "P07EN7IAL",
+    "catchphrase": "For The Better",
+    "conciergeName": "PETER PASCAL",
+    "conciergePhone": "0798312736",
+    "currency": "KES",
+    "deliveryNote": "Complimentary Private Courier in Nairobi",
+    "dropNotice": "COLLECTION 01 — LIMITED PRIVATE RELEASE",
+    "adminPin": "0798"
+  },
+  "products": [
+    {
+      "id": "p07-1797233500503",
+      "title": "sau'de",
+      "category": "Ready-To-Wear",
+      "price": 20000,
+      "piecesAvailable": 3,
+      "colors": [
+        {
+          "name": "Sand Beige",
+          "hex": "#D8C3A5"
+        },
+        {
+          "name": "Chocolate Brown",
+          "hex": "#3B2314"
+        },
+        {
+          "name": "Ivory White",
+          "hex": "#FCFBF8"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "crisp architectural finish crafted for commanding presence",
+      "image": "/uploads/p07_1797233500496_sau_de.jpg",
+      "active": true
+    },
+    {
+      "id": "p07-001",
+      "title": "Solaris Gradient Ribbed Knit",
+      "category": "Knitwear",
+      "price": 14500,
+      "piecesAvailable": 3,
+      "colors": [
+        {
+          "name": "Saffron Amber",
+          "hex": "#F59E0B"
+        },
+        {
+          "name": "Chocolate Espresso",
+          "hex": "#3B2314"
+        },
+        {
+          "name": "Desert Sand",
+          "hex": "#D8C3A5"
+        }
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Heavyweight architectural ribbed knitwear engineered for effortless drape and commanding silhouette.",
+      "image": "manu.jpeg",
+      "featured": true,
+      "active": true
+    },
+    {
+      "id": "p07-002",
+      "title": "Sovereign Crimson Halter Set",
+      "category": "Tailoring",
+      "price": 18500,
+      "piecesAvailable": 3,
+      "colors": [
+        {
+          "name": "Deep Crimson",
+          "hex": "#7F1D1D"
+        },
+        {
+          "name": "Obsidian Black",
+          "hex": "#141414"
+        },
+        {
+          "name": "Ivory Silk",
+          "hex": "#FAF7F2"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Razor-pressed structured halter tailoring accented with brushed gold statement buttons.",
+      "image": "manu.jpeg",
+      "featured": false,
+      "active": true
+    },
+    {
+      "id": "p07-003",
+      "title": "Atelier Court Low & Obsidian Bag",
+      "category": "Footwear & Bags",
+      "price": 16000,
+      "piecesAvailable": 5,
+      "colors": [
+        {
+          "name": "Ivory Cream",
+          "hex": "#F5F0E6"
+        },
+        {
+          "name": "Saddle Brown",
+          "hex": "#5C3A21"
+        }
+      ],
+      "sizes": [
+        "40",
+        "41",
+        "42",
+        "43"
+      ],
+      "description": "Minimalist ivory court silhouette paired with a high-gloss structured carryall.",
+      "image": "manu.jpeg",
+      "featured": false,
+      "active": true
+    }
+  ],
+  "reservations": [
+    {
+      "id": "REQ-2920",
+      "createdAt": "2026-12-14T07:24:05.692Z",
+      "status": "Confirmed",
+      "productId": "p07-001",
+      "productTitle": "Solaris Gradient Ribbed Knit",
+      "color": "Saffron Amber",
+      "size": "M",
+      "clientName": "peter",
+      "clientPhone": "0798312736"
+    }
+  ]
+}
