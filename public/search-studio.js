@@ -232,14 +232,15 @@
     }
   }
 
-  function syncSearchVisibilityWithStudio() {
-    const wrap = document.getElementById("p07-search-bar-wrap");
+  function ensureSearchBarMounted() {
+    let wrap = document.getElementById("p07-search-bar-wrap");
     if (!wrap) return;
-    const studioOpen = window.P07IsStudioUnlocked ? window.P07IsStudioUnlocked() : false;
-    const targetDisplay = studioOpen ? "none" : "flex";
-    if (wrap.style.display !== targetDisplay) {
-      wrap.style.display = targetDisplay;
+    if (!document.body.contains(wrap)) {
+      const deliveryBar = document.getElementById("p07-delivery-bar");
+      deliveryBar ? deliveryBar.insertAdjacentElement("afterend", wrap) : document.body.prepend(wrap);
     }
+    const studioOpen = window.P07IsStudioUnlocked ? window.P07IsStudioUnlocked() : false;
+    wrap.style.setProperty("display", studioOpen ? "none" : "flex", "important");
   }
 
   async function initSearchTab() {
@@ -248,6 +249,7 @@
 
     const wrap = document.createElement("div");
     wrap.id = "p07-search-bar-wrap";
+    wrap.style.setProperty("display", "flex", "important");
     wrap.innerHTML = `
       <div id="p07-search-box" role="search">
         <span style="font-size:13px;opacity:0.75;">🔍</span>
@@ -315,7 +317,7 @@
     } catch (e) {}
 
     filterCatalog("");
-    syncSearchVisibilityWithStudio();
+    ensureSearchBarMounted();
 
     let scheduled = false;
     new MutationObserver(() => {
@@ -323,7 +325,7 @@
       scheduled = true;
       requestAnimationFrame(() => {
         scheduled = false;
-        syncSearchVisibilityWithStudio();
+        ensureSearchBarMounted();
         if (!inputEl.value.trim()) {
           const cards = findProductCards();
           if (cards.length) {
