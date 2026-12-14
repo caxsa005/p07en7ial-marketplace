@@ -1,12 +1,21 @@
 (function () {
   let DELIVERY_ZONES = [
     { name: "Nairobi CBD", keywords: ["nairobi central", "cbd", "upper hill", "ngara"], fee: "KES 250", eta: "Same-Day (2–4 hrs)" },
-    { name: "Westlands / Kilimani / Lavington", keywords: ["westlands", "kilimani", "kileleshwa", "lavington", "parklands"], fee: "KES 300", eta: "Same-Day (2–4 hrs)" },
-    { name: "Nairobi Metro", keywords: ["nairobi"], fee: "KES 350", eta: "Same-Day Delivery" },
-    { name: "Mombasa", keywords: ["mombasa"], fee: "KES 600", eta: "Next-Day Courier" }
+    { name: "Westlands / Kilimani / Lavington", keywords: ["westlands", "kilimani", "kileleshwa", "lavington", "parklands", "hurlingham"], fee: "KES 300", eta: "Same-Day (2–4 hrs)" },
+    { name: "Kasarani / Roysambu / Thika Rd", keywords: ["kasarani", "roysambu", "kahawa", "zimmerman", "garden estate", "muthaiga", "thika road"], fee: "KES 350", eta: "Same-Day (3–5 hrs)" },
+    { name: "Eastlands / Kariobangi / Embakasi", keywords: ["kariobangi", "buruburu", "donholm", "umoja", "embakasi", "komarock", "kayole"], fee: "KES 350", eta: "Same-Day (3–5 hrs)" },
+    { name: "South B / South C / Mombasa Rd", keywords: ["south b", "south c", "langata", "lang'ata", "syokimau", "mlolongo", "imara daima"], fee: "KES 350", eta: "Same-Day (3–5 hrs)" },
+    { name: "Karen / Runda / Gigiri", keywords: ["karen", "runda", "gigiri", "rosslyn", "kiserian"], fee: "KES 450", eta: "Same-Day (3–5 hrs)" },
+    { name: "Nairobi Metro (General)", keywords: ["nairobi"], fee: "KES 350", eta: "Same-Day Delivery" },
+    { name: "Kiambu / Thika / Ruiru", keywords: ["kiambu", "thika", "ruiru", "juja", "kikuyu", "limuru"], fee: "KES 450", eta: "Same-Day / Next-Day" },
+    { name: "Mombasa", keywords: ["mombasa", "nyali", "bamburi", "likoni", "changamwe"], fee: "KES 600", eta: "Next-Day Courier" },
+    { name: "Kisumu", keywords: ["kisumu"], fee: "KES 600", eta: "Next-Day Courier" },
+    { name: "Nakuru / Naivasha", keywords: ["nakuru", "naivasha"], fee: "KES 500", eta: "Next-Day Courier" },
+    { name: "Eldoret", keywords: ["eldoret", "uasin gishu"], fee: "KES 600", eta: "Next-Day Courier" }
   ];
 
   let lastDetectedGeo = null;
+  let currentTheme = localStorage.getItem("p07_theme") || "light";
 
   window.P07Delivery = {
     deliverable: true,
@@ -15,6 +24,239 @@
     fee: "",
     eta: "",
   };
+
+  // 1. Inject Theme Stylesheet (Light stays identical; Dark switches to Dark Brown & White)
+  function injectThemeStyles() {
+    if (document.getElementById("p07-theme-styles")) return;
+    const style = document.createElement("style");
+    style.id = "p07-theme-styles";
+    style.textContent = `
+      html.p07-dark,
+      html.p07-dark body {
+        background-color: #1C110B !important;
+        color: #FFFFFF !important;
+      }
+
+      html.p07-dark main,
+      html.p07-dark section,
+      html.p07-dark header,
+      html.p07-dark nav,
+      html.p07-dark footer,
+      html.p07-dark article,
+      html.p07-dark aside,
+      html.p07-dark [class*="bg-"],
+      html.p07-dark [class*="card"],
+      html.p07-dark [class*="modal"],
+      html.p07-dark [class*="drawer"],
+      html.p07-dark [class*="panel"],
+      html.p07-dark [class*="studio"],
+      html.p07-dark [class*="container"] {
+        background-color: #261710 !important;
+        color: #FFFFFF !important;
+        border-color: #462D20 !important;
+      }
+
+      html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-theme-footer) {
+        background-color: #1C110B !important;
+        color: #FFFFFF !important;
+      }
+
+      html.p07-dark h1,
+      html.p07-dark h2,
+      html.p07-dark h3,
+      html.p07-dark h4,
+      html.p07-dark h5,
+      html.p07-dark h6,
+      html.p07-dark p,
+      html.p07-dark span,
+      html.p07-dark label,
+      html.p07-dark a,
+      html.p07-dark li,
+      html.p07-dark td,
+      html.p07-dark th,
+      html.p07-dark strong,
+      html.p07-dark small,
+      html.p07-dark div {
+        color: #FFFFFF !important;
+      }
+
+      html.p07-dark input,
+      html.p07-dark select,
+      html.p07-dark textarea {
+        background-color: #362218 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #593A2A !important;
+      }
+
+      html.p07-dark input::placeholder,
+      html.p07-dark textarea::placeholder {
+        color: rgba(255, 255, 255, 0.62) !important;
+      }
+
+      html.p07-dark button {
+        background-color: #3B2418 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #6B4735 !important;
+      }
+
+      html.p07-dark button:hover {
+        background-color: #4D3021 !important;
+      }
+
+      html.p07-dark img,
+      html.p07-dark canvas,
+      html.p07-dark svg {
+        filter: none !important;
+      }
+
+      /* Top Delivery Bar Theme Tokens */
+      #p07-delivery-bar {
+        background: #EFE7DA !important;
+        border-bottom: 1px solid #D8C3A5 !important;
+        color: #321E14 !important;
+      }
+      #p07-delivery-bar #p07-loc-label {
+        color: #6E5644 !important;
+      }
+      #p07-delivery-bar #p07-loc-text {
+        color: #321E14 !important;
+      }
+      #p07-delivery-bar #p07-zone-select {
+        background: #FAF6F0 !important;
+        color: #321E14 !important;
+        border: 1px solid #D8C3A5 !important;
+      }
+      #p07-delivery-bar #p07-gps-btn {
+        background: #321E14 !important;
+        color: #FAF6F0 !important;
+        border: 1px solid #321E14 !important;
+      }
+
+      html.p07-dark #p07-delivery-bar {
+        background: #160D08 !important;
+        border-bottom: 1px solid #3D271C !important;
+        color: #FFFFFF !important;
+      }
+      html.p07-dark #p07-delivery-bar #p07-loc-label,
+      html.p07-dark #p07-delivery-bar #p07-loc-text {
+        color: #FFFFFF !important;
+      }
+      html.p07-dark #p07-delivery-bar #p07-zone-select {
+        background: #2E1C13 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #593A2A !important;
+      }
+      html.p07-dark #p07-delivery-bar #p07-gps-btn {
+        background: #3B2418 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #754E3A !important;
+      }
+
+      /* Studio Delivery Panel Styling */
+      #p07-studio-delivery-panel {
+        background: #FFFFFF;
+        border-radius: 24px;
+        padding: 28px;
+        margin-top: 20px;
+        box-shadow: 0 10px 30px rgba(50, 30, 20, 0.06);
+        border: 1px solid #EAE0D0;
+        color: #321E14;
+      }
+      #p07-studio-delivery-panel .p07-dz-input {
+        background: #F2ECE1;
+        color: #321E14;
+        border: 1px solid #E2D6C3;
+        border-radius: 14px;
+        padding: 11px 14px;
+        font-size: 13px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      #p07-studio-delivery-panel .p07-dz-btn-primary {
+        background: #321E14;
+        color: #FAF6F0;
+        border: none;
+        border-radius: 999px;
+        padding: 11px 22px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      #p07-studio-delivery-panel .p07-dz-btn-secondary {
+        background: #FAF6F0;
+        color: #321E14;
+        border: 1px solid #D8C3A5;
+        border-radius: 999px;
+        padding: 11px 20px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      html.p07-dark #p07-studio-delivery-panel {
+        background: #261710 !important;
+        border-color: #462D20 !important;
+        color: #FFFFFF !important;
+      }
+      html.p07-dark #p07-studio-delivery-panel .p07-dz-input {
+        background: #362218 !important;
+        color: #FFFFFF !important;
+        border-color: #593A2A !important;
+      }
+
+      /* Bottom Theme Toggle Footer */
+      #p07-theme-footer {
+        background: #EFE7DA;
+        border-top: 1px solid #D8C3A5;
+        padding: 26px 20px 34px;
+        text-align: center;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      #p07-theme-toggle-btn {
+        background: #321E14;
+        color: #FAF6F0;
+        border: 1px solid #321E14;
+        border-radius: 999px;
+        padding: 12px 24px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(50, 30, 20, 0.14);
+        transition: transform 0.15s ease;
+      }
+      #p07-theme-toggle-btn:hover {
+        transform: translateY(-1px);
+      }
+      html.p07-dark #p07-theme-footer {
+        background: #160D08 !important;
+        border-top: 1px solid #3D271C !important;
+      }
+      html.p07-dark #p07-theme-toggle-btn {
+        background: #3B2418 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #754E3A !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function applyTheme(theme) {
+    currentTheme = theme === "dark" ? "dark" : "light";
+    localStorage.setItem("p07_theme", currentTheme);
+    document.documentElement.classList.toggle("p07-dark", currentTheme === "dark");
+    const btn = document.getElementById("p07-theme-toggle-btn");
+    if (btn) {
+      btn.textContent =
+        currentTheme === "dark"
+          ? "☀ SWITCH TO LIGHT SAND THEME"
+          : "☾ SWITCH TO DARK BROWN THEME";
+    }
+  }
 
   function matchZone(locality = "", city = "", subdivision = "", countryCode = "") {
     if (countryCode && countryCode.toUpperCase() !== "KE") {
@@ -51,41 +293,39 @@
     };
   }
 
-  function initDeliveryBar() {
+  function initStorefrontEnhancements() {
+    injectThemeStyles();
+    applyTheme(currentTheme);
+
+    // 2. Build Brand-Matched Top Delivery Location Bar (without standalone Admin button)
     const bar = document.createElement("div");
     bar.id = "p07-delivery-bar";
     bar.style.cssText = [
-      "background:#0a0a0a",
-      "border-bottom:1px solid #262626",
-      "color:#f5f5f5",
-      "padding:10px 18px",
+      "padding:10px 20px",
       "display:flex",
       "flex-wrap:wrap",
       "align-items:center",
       "justify-content:space-between",
       "gap:10px",
       "font-family:system-ui,-apple-system,sans-serif",
-      "font-size:13px",
-      "letter-spacing:0.03em",
+      "font-size:12px",
+      "letter-spacing:0.04em",
       "position:relative",
-      "z-index:9999",
+      "z-index:999",
     ].join(";");
 
     bar.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="color:#d4af37;font-weight:700;">📍 YOUR LOCATION:</span>
-        <span id="p07-loc-text" style="color:#e5e5e5;">Detecting location...</span>
-        <span id="p07-loc-badge" style="padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(212,175,55,0.12);color:#d4af37;border:1px solid rgba(212,175,55,0.3);">
+        <span id="p07-loc-label" style="font-weight:700;letter-spacing:0.12em;text-transform:uppercase;font-size:11px;">📍 DELIVERY LOCATION:</span>
+        <span id="p07-loc-text" style="font-weight:600;">Detecting location...</span>
+        <span id="p07-loc-badge" style="padding:4px 12px;border-radius:999px;font-size:11px;font-weight:600;background:#FAF6F0;color:#321E14;border:1px solid #D8C3A5;">
           Checking delivery zone...
         </span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <select id="p07-zone-select" style="background:#141414;color:#f5f5f5;border:1px solid #333;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;"></select>
-        <button id="p07-gps-btn" type="button" style="background:transparent;color:#d4af37;border:1px solid #d4af37;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">
+        <select id="p07-zone-select" style="border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;outline:none;"></select>
+        <button id="p07-gps-btn" type="button" style="border-radius:999px;padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">
           Use GPS
-        </button>
-        <button id="p07-admin-btn" type="button" title="Admin: Edit Delivery Locations & Prices" style="background:#18181b;color:#a1a1aa;border:1px solid #333;border-radius:6px;padding:5px 9px;font-size:12px;cursor:pointer;">
-          ⚙ Admin
         </button>
       </div>
     `;
@@ -96,12 +336,13 @@
     const badgeEl = document.getElementById("p07-loc-badge");
     const selectEl = document.getElementById("p07-zone-select");
     const gpsBtn = document.getElementById("p07-gps-btn");
-    const adminBtn = document.getElementById("p07-admin-btn");
 
     function renderZoneOptions() {
       selectEl.innerHTML =
         `<option value="">Switch delivery area...</option>` +
-        DELIVERY_ZONES.map((z) => `<option value="${z.name.replace(/"/g, "&quot;")}">${z.name} (${z.fee})</option>`).join("") +
+        DELIVERY_ZONES.map(
+          (z) => `<option value="${z.name.replace(/"/g, "&quot;")}">${z.name} (${z.fee})</option>`
+        ).join("") +
         `<option value="OUTSIDE">Other Location (Outside Zone)</option>`;
     }
 
@@ -115,16 +356,17 @@
         eta: result.eta,
       };
 
+      const isDark = document.documentElement.classList.contains("p07-dark");
       if (result.deliverable) {
         badgeEl.textContent = `✓ ${result.label}`;
-        badgeEl.style.background = "rgba(34, 197, 94, 0.15)";
-        badgeEl.style.color = "#4ade80";
-        badgeEl.style.borderColor = "rgba(74, 222, 128, 0.35)";
+        badgeEl.style.setProperty("background", isDark ? "#1B3829" : "#E3EFE8", "important");
+        badgeEl.style.setProperty("color", isDark ? "#FFFFFF" : "#1B4D36", "important");
+        badgeEl.style.setProperty("border-color", isDark ? "#2F5E46" : "#B6D4C4", "important");
       } else {
         badgeEl.textContent = `✕ ${result.label}`;
-        badgeEl.style.background = "rgba(239, 68, 68, 0.15)";
-        badgeEl.style.color = "#f87171";
-        badgeEl.style.borderColor = "rgba(248, 113, 113, 0.35)";
+        badgeEl.style.setProperty("background", isDark ? "#4A1C1C" : "#F8E5E5", "important");
+        badgeEl.style.setProperty("color", isDark ? "#FFFFFF" : "#8A2424", "important");
+        badgeEl.style.setProperty("border-color", isDark ? "#732D2D" : "#E4B7B7", "important");
       }
 
       window.dispatchEvent(new CustomEvent("p07:location-updated", { detail: window.P07Delivery }));
@@ -213,145 +455,156 @@
 
     gpsBtn.addEventListener("click", detectLocation);
 
-    // --- Admin Delivery Locations & Pricing Modal ---
-    function openAdminModal() {
-      let pass = sessionStorage.getItem("p07_admin_pass");
-      if (!pass) {
-        pass = prompt("Enter Admin Password to manage delivery zones & prices:");
-        if (!pass) return;
+    // 3. Merge Delivery Locations & Pricing into "Marketplace & Auto-Branding Studio"
+    function mountStudioDeliveryTab() {
+      if (document.getElementById("p07-studio-dz-tab")) return;
+
+      const allButtons = Array.from(document.querySelectorAll("button"));
+      const settingsBtn = allButtons.find((b) =>
+        (b.textContent || "").toUpperCase().includes("MARKETPLACE SETTINGS")
+      );
+      if (!settingsBtn || !settingsBtn.parentElement) return;
+
+      const tabBar = settingsBtn.parentElement;
+      const studioHeaderCard = tabBar.parentElement;
+      if (!studioHeaderCard || !studioHeaderCard.parentElement) return;
+
+      const dzTabBtn = document.createElement("button");
+      dzTabBtn.id = "p07-studio-dz-tab";
+      dzTabBtn.type = "button";
+      dzTabBtn.className = settingsBtn.className;
+      dzTabBtn.textContent = "5. DELIVERY ZONES & FEES";
+      dzTabBtn.style.cssText =
+        "background:#FAF6F0;color:#321E14;border:1px solid #E2D6C3;border-radius:999px;padding:12px 22px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 12px rgba(50,30,20,0.05);";
+
+      const viewStorefrontBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
+        (b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")
+      );
+      if (viewStorefrontBtn) {
+        tabBar.insertBefore(dzTabBtn, viewStorefrontBtn);
+      } else {
+        tabBar.appendChild(dzTabBtn);
       }
 
-      const existing = document.getElementById("p07-admin-modal");
-      if (existing) existing.remove();
+      const panel = document.createElement("div");
+      panel.id = "p07-studio-delivery-panel";
+      panel.style.display = "none";
+      studioHeaderCard.insertAdjacentElement("afterend", panel);
 
-      const overlay = document.createElement("div");
-      overlay.id = "p07-admin-modal";
-      overlay.style.cssText =
-        "position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif;";
+      let draft = JSON.parse(JSON.stringify(DELIVERY_ZONES));
 
-      const draft = JSON.parse(JSON.stringify(DELIVERY_ZONES));
-
-      overlay.innerHTML = `
-        <div style="background:#111;border:1px solid #d4af37;border-radius:12px;max-width:780px;width:100%;max-height:88vh;display:flex;flex-direction:column;color:#f5f5f5;overflow:hidden;">
-          <div style="padding:16px 20px;border-bottom:1px solid #262626;display:flex;justify-content:space-between;align-items:center;">
+      function renderStudioDeliveryPanel() {
+        panel.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px;">
             <div>
-              <h3 style="margin:0;color:#d4af37;font-size:16px;">P07EN7IAL Delivery Locations & Pricing</h3>
-              <p style="margin:4px 0 0;font-size:12px;color:#a1a1aa;">Edit areas, auto-detect keywords (comma-separated), fees, and delivery times.</p>
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;opacity:0.75;margin-bottom:6px;">
+                LOGISTICS &amp; COVERAGE STUDIO
+              </div>
+              <h3 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:500;">
+                Delivery Locations &amp; Pricing
+              </h3>
             </div>
-            <button id="p07-close-modal" type="button" style="background:transparent;border:none;color:#a1a1aa;font-size:20px;cursor:pointer;">✕</button>
-          </div>
-
-          <div id="p07-zones-list" style="padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;"></div>
-
-          <div style="padding:14px 20px;border-top:1px solid #262626;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#0a0a0a;">
-            <div style="display:flex;gap:8px;">
-              <button id="p07-add-zone" type="button" style="background:#1f1f23;color:#f5f5f5;border:1px solid #444;border-radius:6px;padding:8px 12px;font-size:12px;cursor:pointer;">
-                + Add Location
-              </button>
-              <button id="p07-copy-json" type="button" style="background:#1f1f23;color:#d4af37;border:1px solid #444;border-radius:6px;padding:8px 12px;font-size:12px;cursor:pointer;">
-                Copy JSON Backup
-              </button>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span id="p07-save-status" style="font-size:12px;color:#a1a1aa;"></span>
-              <button id="p07-save-zones" type="button" style="background:#d4af37;color:#0a0a0a;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;">
-                Save & Publish Live
-              </button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button id="p07-dz-add" type="button" class="p07-dz-btn-secondary">+ Add Location</button>
+              <button id="p07-dz-save" type="button" class="p07-dz-btn-primary">Save &amp; Publish Live</button>
             </div>
           </div>
-        </div>
-      `;
 
-      document.body.appendChild(overlay);
-      const listEl = document.getElementById("p07-zones-list");
-      const statusEl = document.getElementById("p07-save-status");
+          <p id="p07-dz-status" style="font-size:12px;margin:0 0 14px;min-height:18px;font-weight:600;"></p>
+          <div id="p07-dz-rows" style="display:flex;flex-direction:column;gap:12px;"></div>
+        `;
 
-      function renderRows() {
-        listEl.innerHTML = "";
+        const rowsContainer = document.getElementById("p07-dz-rows");
+        const statusEl = document.getElementById("p07-dz-status");
+
         draft.forEach((zone, idx) => {
           const row = document.createElement("div");
           row.style.cssText =
-            "background:#18181b;border:1px solid #2e2e32;border-radius:8px;padding:12px;display:grid;grid-template-columns:1.2fr 1.5fr 0.8fr 1fr auto;gap:8px;align-items:center;";
+            "display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;padding:14px;border-radius:18px;border:1px solid #EAE0D0;";
 
-          const nameInp = document.createElement("input");
-          nameInp.placeholder = "Location Name (e.g. Ruaka)";
-          nameInp.value = zone.name || "";
-          nameInp.style.cssText = "background:#0a0a0a;color:#fff;border:1px solid #333;border-radius:5px;padding:7px;font-size:12px;";
-          nameInp.oninput = (e) => { draft[idx].name = e.target.value; };
-
-          const kwInp = document.createElement("input");
-          kwInp.placeholder = "Keywords (e.g. ruaka, two rivers)";
-          kwInp.value = (zone.keywords || []).join(", ");
-          kwInp.style.cssText = "background:#0a0a0a;color:#fff;border:1px solid #333;border-radius:5px;padding:7px;font-size:12px;";
-          kwInp.oninput = (e) => {
-            draft[idx].keywords = e.target.value.split(",").map((s) => s.trim()).filter(Boolean);
-          };
-
-          const feeInp = document.createElement("input");
-          feeInp.placeholder = "Fee (KES 350)";
-          feeInp.value = zone.fee || "";
-          feeInp.style.cssText = "background:#0a0a0a;color:#d4af37;font-weight:600;border:1px solid #333;border-radius:5px;padding:7px;font-size:12px;";
-          feeInp.oninput = (e) => { draft[idx].fee = e.target.value; };
-
-          const etaInp = document.createElement("input");
-          etaInp.placeholder = "ETA (Same-Day)";
-          etaInp.value = zone.eta || "";
-          etaInp.style.cssText = "background:#0a0a0a;color:#fff;border:1px solid #333;border-radius:5px;padding:7px;font-size:12px;";
-          etaInp.oninput = (e) => { draft[idx].eta = e.target.value; };
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.textContent = "✕";
-          delBtn.title = "Remove location";
-          delBtn.style.cssText = "background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(248,113,113,0.3);border-radius:5px;padding:6px 9px;cursor:pointer;font-size:12px;";
-          delBtn.onclick = () => {
-            draft.splice(idx, 1);
-            renderRows();
-          };
-
-          row.append(nameInp, kwInp, feeInp, etaInp, delBtn);
-          listEl.appendChild(row);
+          row.innerHTML = `
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Location Name</label>
+              <input class="p07-dz-input" data-field="name" data-idx="${idx}" placeholder="e.g. Westlands / Kilimani" value="${(zone.name || "").replace(/"/g, "&quot;")}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Auto-Detect Keywords</label>
+              <input class="p07-dz-input" data-field="keywords" data-idx="${idx}" placeholder="westlands, kilimani" value="${(zone.keywords || []).join(", ").replace(/"/g, "&quot;")}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Delivery Fee</label>
+              <input class="p07-dz-input" data-field="fee" data-idx="${idx}" placeholder="KES 300" value="${(zone.fee || "").replace(/"/g, "&quot;")}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;">Delivery Time</label>
+              <input class="p07-dz-input" data-field="eta" data-idx="${idx}" placeholder="Same-Day (2–4 hrs)" value="${(zone.eta || "").replace(/"/g, "&quot;")}" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" data-del="${idx}" class="p07-dz-btn-secondary" style="padding:10px 14px;">Remove</button>
+            </div>
+          `;
+          rowsContainer.appendChild(row);
         });
-      }
 
-      renderRows();
-
-      document.getElementById("p07-close-modal").onclick = () => overlay.remove();
-      document.getElementById("p07-add-zone").onclick = () => {
-        draft.push({ name: "", keywords: [], fee: "KES 350", eta: "Same-Day Delivery" });
-        renderRows();
-        listEl.scrollTop = listEl.scrollHeight;
-      };
-
-      document.getElementById("p07-copy-json").onclick = () => {
-        navigator.clipboard?.writeText(JSON.stringify(draft, null, 2));
-        statusEl.style.color = "#4ade80";
-        statusEl.textContent = "Copied JSON to clipboard!";
-      };
-
-      document.getElementById("p07-save-zones").onclick = async () => {
-        const cleaned = draft.filter((z) => z.name && z.name.trim());
-        statusEl.style.color = "#d4af37";
-        statusEl.textContent = "Saving...";
-
-        try {
-          const res = await fetch("/api/delivery-zones", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-admin-password": pass,
-            },
-            body: JSON.stringify({ zones: cleaned }),
+        rowsContainer.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const i = Number(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            if (field === "keywords") {
+              draft[i].keywords = e.target.value
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean);
+            } else {
+              draft[i][field] = e.target.value;
+            }
           });
+        });
 
-          if (res.status === 401) {
-            sessionStorage.removeItem("p07_admin_pass");
-            statusEl.style.color = "#f87171";
-            statusEl.textContent = "Wrong admin password.";
-            return;
+        rowsContainer.querySelectorAll("button[data-del]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const i = Number(e.target.dataset.del);
+            draft.splice(i, 1);
+            renderStudioDeliveryPanel();
+          });
+        });
+
+        document.getElementById("p07-dz-add").onclick = () => {
+          draft.push({ name: "", keywords: [], fee: "KES 350", eta: "Same-Day Delivery" });
+          renderStudioDeliveryPanel();
+        };
+
+        document.getElementById("p07-dz-save").onclick = async () => {
+          const cleaned = draft.filter((z) => z.name && z.name.trim());
+          let pass = sessionStorage.getItem("p07_admin_pass") || "";
+
+          async function submitZones(passwordToUse) {
+            return fetch("/api/delivery-zones", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-admin-password": passwordToUse,
+              },
+              body: JSON.stringify({ zones: cleaned }),
+            });
           }
 
-          if (!res.ok) throw new Error("Save failed");
+          statusEl.textContent = "Saving delivery zones...";
+          let res = await submitZones(pass);
+
+          if (res.status === 401) {
+            pass = prompt("Confirm Studio Admin Password to publish delivery fees:");
+            if (!pass) {
+              statusEl.textContent = "Save cancelled.";
+              return;
+            }
+            res = await submitZones(pass);
+          }
+
+          if (!res.ok) {
+            statusEl.textContent = "Could not save — please check your admin password.";
+            return;
+          }
 
           sessionStorage.setItem("p07_admin_pass", pass);
           DELIVERY_ZONES = cleaned;
@@ -365,16 +618,80 @@
             );
             updateUI(lastDetectedGeo.place || "Location detected", result);
           }
-          statusEl.style.color = "#4ade80";
-          statusEl.textContent = "Saved live!";
-        } catch (err) {
-          statusEl.style.color = "#f87171";
-          statusEl.textContent = "Error saving zones.";
+          statusEl.textContent = "✓ Delivery locations & prices published live!";
+        };
+      }
+
+      dzTabBtn.addEventListener("click", () => {
+        draft = JSON.parse(JSON.stringify(DELIVERY_ZONES));
+        renderStudioDeliveryPanel();
+
+        // Hide sibling studio panels while viewing Delivery Zones
+        let sibling = panel.nextElementSibling;
+        while (sibling) {
+          sibling.dataset.p07PrevDisplay = sibling.style.display || "";
+          sibling.style.display = "none";
+          sibling = sibling.nextElementSibling;
         }
-      };
+        panel.style.display = "block";
+
+        Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
+          if (b !== dzTabBtn && !(b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")) {
+            b.style.background = "#FAF6F0";
+            b.style.color = "#321E14";
+          }
+        });
+        dzTabBtn.style.background = "#321E14";
+        dzTabBtn.style.color = "#FAF6F0";
+      });
+
+      // Restore native studio panels when clicking any original studio tab
+      Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
+        if (b === dzTabBtn) return;
+        b.addEventListener("click", () => {
+          panel.style.display = "none";
+          dzTabBtn.style.background = "#FAF6F0";
+          dzTabBtn.style.color = "#321E14";
+          let sibling = panel.nextElementSibling;
+          while (sibling) {
+            if ("p07PrevDisplay" in sibling.dataset) {
+              sibling.style.display = sibling.dataset.p07PrevDisplay;
+            }
+            sibling = sibling.nextElementSibling;
+          }
+        });
+      });
     }
 
-    adminBtn.addEventListener("click", openAdminModal);
+    // 4. Add Dark / Light Theme Toggle Button at the Bottom of the Homepage
+    function mountBottomThemeToggle() {
+      if (document.getElementById("p07-theme-footer")) return;
+      const footerBar = document.createElement("div");
+      footerBar.id = "p07-theme-footer";
+      footerBar.innerHTML = `
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;opacity:0.72;margin-bottom:10px;">
+          P07EN7IAL APPEARANCE
+        </div>
+        <button id="p07-theme-toggle-btn" type="button">
+          ${currentTheme === "dark" ? "☀ SWITCH TO LIGHT SAND THEME" : "☾ SWITCH TO DARK BROWN THEME"}
+        </button>
+      `;
+      document.body.appendChild(footerBar);
+
+      document.getElementById("p07-theme-toggle-btn").addEventListener("click", () => {
+        const next = document.documentElement.classList.contains("p07-dark") ? "light" : "dark";
+        applyTheme(next);
+        if (lastDetectedGeo) {
+          const result = matchZone(
+            lastDetectedGeo.locality,
+            lastDetectedGeo.city,
+            lastDetectedGeo.principalSubdivision,
+            lastDetectedGeo.countryCode
+          );
+          updateUI(lastDetectedGeo.place || "Location detected", result);
+        }
+      });
+    }
 
     // Block checkout/order clicks when outside delivery zones
     document.addEventListener(
@@ -403,11 +720,17 @@
     renderZoneOptions();
     loadZonesFromServer();
     detectLocation();
+    mountStudioDeliveryTab();
+    mountBottomThemeToggle();
+
+    // Watch for Studio opening dynamically if user navigates into it later
+    const observer = new MutationObserver(() => mountStudioDeliveryTab());
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initDeliveryBar);
+    document.addEventListener("DOMContentLoaded", initStorefrontEnhancements);
   } else {
-    initDeliveryBar();
+    initStorefrontEnhancements();
   }
 })();
