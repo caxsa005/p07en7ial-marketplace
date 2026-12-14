@@ -271,7 +271,7 @@
     const fab = document.createElement('button');
     fab.id = 'p07-stylist-fab';
     fab.type = 'button';
-    fab.innerHTML = `<span>✦ AI Outfit Matcher</span>`;
+    fab.innerHTML = `<span>✦ 7i Outfit Matcher</span>`;
     document.body.appendChild(fab);
 
     const drawer = document.createElement('div');
@@ -281,10 +281,10 @@
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
           <div>
             <div style="font-size:10px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; opacity:0.75;">
-              P07EN7IAL PRIVATE ATELIER AI • UNLIMITED
+              P07EN7IAL • 7i PRIVATE ATELIER INTELLIGENCE
             </div>
             <h2 style="font-family:'Cormorant Garamond', Georgia, serif; font-size:32px; font-weight:600; margin:4px 0;">
-              Bespoke Outfit Matcher &amp; Look Calculator
+              7i — Bespoke Outfit Matcher &amp; Look Calculator
             </h2>
           </div>
           <button type="button" id="p07-st-close" class="p07-st-btn-soft">Close</button>
@@ -440,7 +440,7 @@
 
       const avgScore = Math.round(chosen.reduce((acc, c) => acc + c.harmony.score, 0) / chosen.length);
       const primaryHarmony = chosen[1]?.harmony?.label || 'Signature Monochromatic Ensemble';
-      verdictEl.innerHTML = `✦ <strong>${avgScore}% Stylist Match</strong> — ${primaryHarmony} (${chosen.length} Pieces)`;
+      verdictEl.innerHTML = `✦ <strong>${avgScore}% 7i Match</strong> — ${primaryHarmony} (${chosen.length} Pieces)`;
 
       cardsEl.innerHTML = chosen.map((entry, idx) => {
         const p = entry.item;
@@ -527,7 +527,7 @@
         const colorName = entry.harmony.bestPair?.[1] || entry.harmony.bestPair?.[0] || (p.colors?.[0]?.name || 'Signature');
         const payload = {
           productId: p.id,
-          productTitle: `[AI Look] ${p.title}`,
+          productTitle: `[7i Look] ${p.title}`,
           color: colorName,
           size: sizePref,
           clientName,
@@ -561,7 +561,7 @@
       });
 
       const msg = [
-        `Hello ${settingsCache.conciergeName || 'PETER PASCAL'}, I matched this P07EN7IAL outfit:`,
+        `Hello ${settingsCache.conciergeName || 'PETER PASCAL'}, I matched this P07EN7IAL 7i outfit:`,
         ...lines,
         `Delivery (${deliveryInfo.zone || 'Standard'}): ${currency} ${deliveryFee.toLocaleString()}`,
         `Grand Total: ${currency} ${grandTotal.toLocaleString()}`
