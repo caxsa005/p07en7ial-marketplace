@@ -10,6 +10,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const UPLOADS_DIR = path.join(__dirname, 'public', 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'marketplace.json');
 const DELIVERY_ZONES_FILE = path.join(DATA_DIR, 'delivery-zones.json');
+const AI_HISTORY_FILE = path.join(DATA_DIR, 'ai-history.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
@@ -93,24 +94,18 @@ const defaultData = {
   reservations: []
 };
 
-function readLocalDB() {
-  if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(defaultData, null, 2));
-    return JSON.parse(JSON.stringify(defaultData));
-  }
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-}
-
-function readLocalZones() {
+function readLocalJSON(filePath, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(DELIVERY_ZONES_FILE, 'utf8'));
-  } catch (e) {
-    return [];
-  }
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(fallback));
 }
 
-let dbCache = readLocalDB();
-let zonesCache = readLocalZones();
+let dbCache = readLocalJSON(DB_FILE, defaultData);
+let zonesCache = readLocalJSON(DELIVERY_ZONES_FILE, []);
+let aiHistoryCache = readLocalJSON(AI_HISTORY_FILE, { visitorLogs: [], managerLogs: [] });
 let cloudReady = false;
 
 async function ensureBucket(name, isPublic) {
@@ -121,19 +116,12 @@ async function ensureBucket(name, isPublic) {
 }
 
 async function initCloudStorage() {
-  if (!supabase) {
-    console.log('Supabase keys not detected — running with local disk fallback.');
-    return;
-  }
+  if (!supabase) return;
   try {
     await ensureBucket(GARMENTS_BUCKET, true);
     await ensureBucket(STATE_BUCKET, false);
 
-    // Hydrate marketplace catalog from Supabase
-    const { data: dbBlob, error: dbErr } = await supabase.storage
-      .from(STATE_BUCKET)
-      .download('marketplace.json');
-
+    const { data: dbBlob, error: dbErr } = await supabase.storage.from(STATE_BUCKET).download('marketplace.json');
     if (!dbErr && dbBlob) {
       const parsed = JSON.parse(await dbBlob.text());
       if (parsed && Array.isArray(parsed.products)) {
@@ -141,19 +129,13 @@ async function initCloudStorage() {
         fs.writeFileSync(DB_FILE, JSON.stringify(dbCache, null, 2));
       }
     } else {
-      await supabase.storage
-        .from(STATE_BUCKET)
-        .upload('marketplace.json', Buffer.from(JSON.stringify(dbCache, null, 2)), {
-          contentType: 'application/json',
-          upsert: true
-        });
+      await supabase.storage.from(STATE_BUCKET).upload('marketplace.json', Buffer.from(JSON.stringify(dbCache, null, 2)), {
+        contentType: 'application/json',
+        upsert: true
+      });
     }
 
-    // Hydrate delivery zones from Supabase
-    const { data: zonesBlob, error: zonesErr } = await supabase.storage
-      .from(STATE_BUCKET)
-      .download('delivery-zones.json');
-
+    const { data: zonesBlob, error: zonesErr } = await supabase.storage.from(STATE_BUCKET).download('delivery-zones.json');
     if (!zonesErr && zonesBlob) {
       const parsedZones = JSON.parse(await zonesBlob.text());
       if (Array.isArray(parsedZones) && parsedZones.length > 0) {
@@ -161,12 +143,19 @@ async function initCloudStorage() {
         fs.writeFileSync(DELIVERY_ZONES_FILE, JSON.stringify(zonesCache, null, 2));
       }
     } else if (zonesCache.length > 0) {
-      await supabase.storage
-        .from(STATE_BUCKET)
-        .upload('delivery-zones.json', Buffer.from(JSON.stringify(zonesCache, null, 2)), {
-          contentType: 'application/json',
-          upsert: true
-        });
+      await supabase.storage.from(STATE_BUCKET).upload('delivery-zones.json', Buffer.from(JSON.stringify(zonesCache, null, 2)), {
+        contentType: 'application/json',
+        upsert: true
+      });
+    }
+
+    const { data: aiBlob, error: aiErr } = await supabase.storage.from(STATE_BUCKET).download('ai-history.json');
+    if (!aiErr && aiBlob) {
+      const parsedAi = JSON.parse(await aiBlob.text());
+      if (parsedAi && Array.isArray(parsedAi.visitorLogs)) {
+        aiHistoryCache = parsedAi;
+        fs.writeFileSync(AI_HISTORY_FILE, JSON.stringify(aiHistoryCache, null, 2));
+      }
     }
 
     cloudReady = true;
@@ -187,13 +176,10 @@ async function writeDB(data) {
   dbCache = data;
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
   if (supabase) {
-    const { error } = await supabase.storage
-      .from(STATE_BUCKET)
-      .upload('marketplace.json', Buffer.from(JSON.stringify(data, null, 2)), {
-        contentType: 'application/json',
-        upsert: true
-      });
-    if (error) console.error('Supabase DB sync error:', error.message);
+    await supabase.storage.from(STATE_BUCKET).upload('marketplace.json', Buffer.from(JSON.stringify(data, null, 2)), {
+      contentType: 'application/json',
+      upsert: true
+    });
   }
 }
 
@@ -201,23 +187,82 @@ async function writeDeliveryZones(zones) {
   zonesCache = zones;
   fs.writeFileSync(DELIVERY_ZONES_FILE, JSON.stringify(zones, null, 2));
   if (supabase) {
-    const { error } = await supabase.storage
-      .from(STATE_BUCKET)
-      .upload('delivery-zones.json', Buffer.from(JSON.stringify(zones, null, 2)), {
-        contentType: 'application/json',
-        upsert: true
-      });
-    if (error) console.error('Supabase zones sync error:', error.message);
+    await supabase.storage.from(STATE_BUCKET).upload('delivery-zones.json', Buffer.from(JSON.stringify(zones, null, 2)), {
+      contentType: 'application/json',
+      upsert: true
+    });
   }
 }
 
+async function writeAiHistory(history) {
+  aiHistoryCache = history;
+  fs.writeFileSync(AI_HISTORY_FILE, JSON.stringify(history, null, 2));
+  if (supabase) {
+    await supabase.storage.from(STATE_BUCKET).upload('ai-history.json', Buffer.from(JSON.stringify(history, null, 2)), {
+      contentType: 'application/json',
+      upsert: true
+    });
+  }
+}
+
+function isValidAdmin(pinOrPass) {
+  const provided = String(pinOrPass || '').trim();
+  const validPin = String(dbCache.settings.adminPin || '0798');
+  const validPass = String(process.env.ADMIN_PASSWORD || '');
+  return provided === validPin || (validPass && provided === validPass);
+}
+
+async function callGemini({ systemPrompt, userText, imageBase64 }) {
+  const apiKey = (process.env.GEMINI_API_KEY || dbCache.settings.geminiApiKey || '').trim();
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured yet. Add it in Render Environment or Manager AI Settings.');
+  }
+
+  const parts = [];
+  if (userText) parts.push({ text: userText });
+
+  if (imageBase64 && typeof imageBase64 === 'string') {
+    const match = imageBase64.match(/^data:(image\/[a-zA-Z0-9+]+);base64,(.+)$/);
+    if (match) {
+      parts.push({
+        inlineData: {
+          mimeType: match[1],
+          data: match[2]
+        }
+      });
+    }
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: 'user', parts }],
+      generationConfig: { temperature: 0.7 }
+    })
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.error?.message || 'Gemini API request failed');
+  }
+
+  return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+}
+
 app.get('/api/storage-status', (req, res) => {
-  res.json({ cloudConfigured: Boolean(supabase), cloudReady });
+  res.json({
+    cloudConfigured: Boolean(supabase),
+    cloudReady,
+    geminiConfigured: Boolean((process.env.GEMINI_API_KEY || dbCache.settings.geminiApiKey || '').trim())
+  });
 });
 
-// Get full marketplace state
+// Get full marketplace state (strips adminPin and geminiApiKey from public view)
 app.get('/api/state', (req, res) => {
-  const { adminPin, ...safeSettings } = dbCache.settings;
+  const { adminPin, geminiApiKey, ...safeSettings } = dbCache.settings;
   res.json({
     settings: safeSettings,
     products: dbCache.products,
@@ -227,13 +272,13 @@ app.get('/api/state', (req, res) => {
 
 // Verify admin PIN
 app.post('/api/auth', (req, res) => {
-  if (String(req.body.pin) === String(dbCache.settings.adminPin)) {
+  if (isValidAdmin(req.body.pin)) {
     return res.json({ ok: true, adminPin: dbCache.settings.adminPin });
   }
   res.status(401).json({ ok: false, error: 'Invalid Atelier PIN' });
 });
 
-// Upload auto-branded base64 image to Supabase Cloud Storage (with local fallback)
+// Upload image to Supabase Cloud Storage
 app.post('/api/upload', async (req, res) => {
   try {
     const { imageData, filename } = req.body;
@@ -247,16 +292,13 @@ app.post('/api/upload', async (req, res) => {
     const safeName = `p07_${Date.now()}_${(filename || 'piece').replace(/[^a-z0-9]/gi, '_').toLowerCase()}.${ext}`;
 
     if (supabase) {
-      const { error } = await supabase.storage
-        .from(GARMENTS_BUCKET)
-        .upload(safeName, buffer, { contentType: mimeType, upsert: true });
-
+      const { error } = await supabase.storage.from(GARMENTS_BUCKET).upload(safeName, buffer, {
+        contentType: mimeType,
+        upsert: true
+      });
       if (error) throw new Error(error.message);
 
-      const { data: publicData } = supabase.storage
-        .from(GARMENTS_BUCKET)
-        .getPublicUrl(safeName);
-
+      const { data: publicData } = supabase.storage.from(GARMENTS_BUCKET).getPublicUrl(safeName);
       return res.json({ url: publicData.publicUrl });
     }
 
@@ -270,13 +312,9 @@ app.post('/api/upload', async (req, res) => {
 // Create or update product
 app.post('/api/products', async (req, res) => {
   const item = req.body;
-
   if (item.featured) {
-    dbCache.products.forEach((p) => {
-      p.featured = false;
-    });
+    dbCache.products.forEach((p) => { p.featured = false; });
   }
-
   const existingIndex = dbCache.products.findIndex((p) => p.id === item.id);
   if (existingIndex >= 0) {
     dbCache.products[existingIndex] = { ...dbCache.products[existingIndex], ...item };
@@ -284,7 +322,6 @@ app.post('/api/products', async (req, res) => {
     item.id = 'p07-' + Date.now();
     dbCache.products.unshift(item);
   }
-
   await writeDB(dbCache);
   res.json({ ok: true, products: dbCache.products });
 });
@@ -333,19 +370,14 @@ app.post('/api/reservations/:id/confirm', async (req, res) => {
 // --- Delivery Zones Admin & Public API ---
 app.get('/api/delivery-zones', (req, res) => {
   if (process.env.DELIVERY_ZONES_JSON) {
-    try {
-      return res.json(JSON.parse(process.env.DELIVERY_ZONES_JSON));
-    } catch (e) {}
+    try { return res.json(JSON.parse(process.env.DELIVERY_ZONES_JSON)); } catch (e) {}
   }
   res.json(zonesCache);
 });
 
 app.post('/api/delivery-zones', async (req, res) => {
-  const expectedPass = process.env.ADMIN_PASSWORD || 'p07en7ial2026';
-  const providedPass = String(req.headers['x-admin-password'] || (req.body && req.body.password) || '');
-  const validPin = String(dbCache.settings.adminPin || '0798');
-
-  if (providedPass !== expectedPass && providedPass !== validPin) {
+  const providedPass = req.headers['x-admin-password'] || (req.body && req.body.password);
+  if (!isValidAdmin(providedPass)) {
     return res.status(401).json({ error: 'Invalid admin password' });
   }
   const zones = req.body && req.body.zones;
@@ -354,6 +386,174 @@ app.post('/api/delivery-zones', async (req, res) => {
   }
   await writeDeliveryZones(zones);
   res.json({ ok: true, zones: zonesCache });
+});
+
+// --- In-System Gemini AI (Public Concierge + Private Manager Backend) ---
+app.post('/api/ai/chat', async (req, res) => {
+  try {
+    const { message, mode, pin, locationText, imageBase64 } = req.body || {};
+    if (!message && !imageBase64) {
+      return res.status(400).json({ error: 'Message or image is required' });
+    }
+
+    const catalogSummary = dbCache.products
+      .filter((p) => p.active !== false)
+      .map((p) => `- ${p.title} (${p.category}): KES ${p.price}, ${p.piecesAvailable} in stock. ${p.description || ''}`)
+      .join('\n');
+
+    const zonesSummary = zonesCache
+      .map((z) => `- ${z.name}: ${z.fee} (${z.eta})`)
+      .join('\n');
+
+    if (mode === 'manager') {
+      if (!isValidAdmin(pin)) {
+        return res.status(401).json({ error: 'Invalid Atelier PIN' });
+      }
+
+      const recentVisitorQs = aiHistoryCache.visitorLogs
+        .slice(0, 10)
+        .map((v) => `[${v.createdAt}] (${v.location || 'Unknown area'}): "${v.userMessage}"`)
+        .join('\n');
+
+      const managerSystem = `You are the private Atelier Operations & Merchandising AI for P07EN7IAL ("For The Better"), an editorial fashion house in Nairobi, Kenya.
+You assist the founder/manager with adding clothes to the catalog, writing luxury descriptions, pricing, and analyzing customer inquiries.
+
+CURRENT CATALOG:
+${catalogSummary || 'No items yet.'}
+
+DELIVERY ZONES:
+${zonesSummary || 'Default Nairobi zones.'}
+
+RECENT CUSTOMER STOREFRONT INQUIRIES:
+${recentVisitorQs || 'None yet.'}
+
+IMPORTANT INSTRUCTION FOR ADDING CLOTHES:
+Whenever the manager asks to add, create, draft, or upload a garment (or sends a garment photo), include a structured JSON block at the very end of your response wrapped strictly between <<<GARMENT_JSON>>> and <<<END_GARMENT>>> using this exact schema:
+<<<GARMENT_JSON>>>
+{
+  "title": "Luxury Piece Title",
+  "category": "Knitwear",
+  "price": 15000,
+  "piecesAvailable": 3,
+  "colors": [{"name": "Sand Beige", "hex": "#D8C3A5"}, {"name": "Chocolate Brown", "hex": "#3B2418"}],
+  "sizes": ["S", "M", "L"],
+  "description": "Concise 1-2 sentence editorial luxury description highlighting silhouette, fabric, and craftsmanship."
+}
+<<<END_GARMENT>>>
+Keep your conversational reply concise, executive, and actionable.`;
+
+      const rawReply = await callGemini({
+        systemPrompt: managerSystem,
+        userText: message || 'Analyze this garment photo and draft a catalog entry for P07EN7IAL.',
+        imageBase64
+      });
+
+      let suggestedGarment = null;
+      let cleanReply = rawReply;
+      const jsonMatch = rawReply.match(/<<<GARMENT_JSON>>>([\s\S]*?)<<<END_GARMENT>>>/);
+      if (jsonMatch) {
+        try {
+          suggestedGarment = JSON.parse(jsonMatch[1].trim());
+        } catch (e) {}
+        cleanReply = rawReply.replace(/<<<GARMENT_JSON>>>[\s\S]*?<<<END_GARMENT>>>/, '').trim();
+      }
+
+      const logEntry = {
+        id: 'MGR-' + Date.now(),
+        createdAt: new Date().toISOString(),
+        userMessage: message || '[Uploaded Garment Photo]',
+        aiReply: cleanReply,
+        suggestedGarment
+      };
+      aiHistoryCache.managerLogs.unshift(logEntry);
+      aiHistoryCache.managerLogs = aiHistoryCache.managerLogs.slice(0, 100);
+      await writeAiHistory(aiHistoryCache);
+
+      return res.json({ ok: true, reply: cleanReply, suggestedGarment });
+    }
+
+    // Ordinary Front-End Visitor Mode (Logs go privately to Manager AI History)
+    const visitorSystem = `You are the private client concierge for P07EN7IAL ("For The Better"), a luxury fashion house in Nairobi, Kenya.
+Be warm, concise, refined, and helpful. Recommend pieces from the catalog below, answer questions about sizes, pricing in KES, and delivery coverage, and invite the client to click "Reserve Piece" on any item they love or contact concierge ${dbCache.settings.conciergeName} (${dbCache.settings.conciergePhone}).
+
+AVAILABLE COLLECTION:
+${catalogSummary || 'Collection pieces available in the lookbook.'}
+
+DELIVERY COVERAGE & FEES:
+${zonesSummary || 'Same-day courier across Nairobi and next-day courier across major Kenyan cities.'}
+Client detected location: ${locationText || 'Not specified'}.`;
+
+    const reply = await callGemini({
+      systemPrompt: visitorSystem,
+      userText: message
+    });
+
+    aiHistoryCache.visitorLogs.unshift({
+      id: 'VIS-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      location: locationText || 'Unknown location',
+      userMessage: message,
+      aiReply: reply
+    });
+    aiHistoryCache.visitorLogs = aiHistoryCache.visitorLogs.slice(0, 250);
+    await writeAiHistory(aiHistoryCache);
+
+    return res.json({ ok: true, reply });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// AI Description & Title Generator for Bulk Uploader (Manager PIN required)
+app.post('/api/ai/describe-garment', async (req, res) => {
+  try {
+    const { pin, title, category, colors, imageBase64 } = req.body || {};
+    if (!isValidAdmin(pin)) {
+      return res.status(401).json({ error: 'Invalid Atelier PIN' });
+    }
+
+    const prompt = `Write a refined luxury title and a 1–2 sentence editorial product description for a P07EN7IAL ("For The Better") fashion piece.
+Current title hint: "${title || 'Garment'}"
+Category: "${category || 'Apparel'}"
+Colors: "${colors || 'Earth tones'}"
+${imageBase64 ? 'Inspect the attached garment photo closely for fabric, cut, texture, and silhouette.' : ''}
+Return ONLY valid JSON in this exact format with no markdown:
+{"title":"Refined Luxury Title","description":"1-2 sentence luxury description."}`;
+
+    const raw = await callGemini({
+      systemPrompt: 'You are P07EN7IAL’s luxury fashion copywriter. Output strictly valid JSON only.',
+      userText: prompt,
+      imageBase64
+    });
+
+    const cleaned = raw.replace(/```json|```/gi, '').trim();
+    const parsed = JSON.parse(cleaned);
+    res.json({ ok: true, title: parsed.title, description: parsed.description });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Private Manager AI History Endpoint (Hidden from ordinary users)
+app.get('/api/ai/history', (req, res) => {
+  const pin = req.headers['x-admin-pin'];
+  if (!isValidAdmin(pin)) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  res.json({
+    visitorLogs: aiHistoryCache.visitorLogs || [],
+    managerLogs: aiHistoryCache.managerLogs || []
+  });
+});
+
+app.delete('/api/ai/history', async (req, res) => {
+  const pin = req.headers['x-admin-pin'];
+  if (!isValidAdmin(pin)) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  aiHistoryCache = { visitorLogs: [], managerLogs: [] };
+  await writeAiHistory(aiHistoryCache);
+  res.json({ ok: true });
 });
 
 app.listen(PORT, () => {
