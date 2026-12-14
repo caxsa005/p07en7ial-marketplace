@@ -13,15 +13,15 @@
     const style = document.createElement("style");
     style.id = "p07-ai-styles";
     style.textContent = `
-      /* Merged 7I + AI Button (Low-glare matte finish, black text) */
+      /* Merged 7I Button — Low-glare matte warm taupe in Sand mode */
       #p07-visitor-ai-launcher {
         position: fixed;
         left: 18px;
         bottom: 18px;
         z-index: 9998;
-        background: #DCD4C6 !important;
-        color: #141414 !important;
-        border: 1.5px solid #2A2622 !important;
+        background: #C7B69E !important;
+        color: #24150E !important;
+        border: 1.5px solid #5C4332 !important;
         border-radius: 999px !important;
         padding: 11px 18px;
         font-family: Georgia, 'Times New Roman', serif;
@@ -30,13 +30,13 @@
         letter-spacing: 0.14em;
         text-transform: uppercase;
         cursor: pointer;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
       }
       #p07-visitor-ai-box,
       #p07-studio-ai-panel {
-        background: #DFD8CC !important;
-        color: #141414 !important;
-        border: 1.5px solid #2A2622 !important;
+        background: #C4B39B !important;
+        color: #24150E !important;
+        border: 1.5px solid #5C4332 !important;
       }
       #p07-visitor-ai-box {
         position: fixed;
@@ -72,37 +72,137 @@
       #p07-studio-ai-panel label,
       #p07-studio-ai-panel em {
         background-color: transparent !important;
-        color: #141414 !important;
+        color: #24150E !important;
       }
       #p07-visitor-ai-box input,
       #p07-studio-ai-panel input {
-        background: #EAE3D7 !important;
-        color: #141414 !important;
-        border: 1.5px solid #2A2622 !important;
+        background: #CFC0AA !important;
+        color: #24150E !important;
+        border: 1.5px solid #5C4332 !important;
         border-radius: 999px !important;
       }
       #p07-visitor-ai-box input::placeholder,
       #p07-studio-ai-panel input::placeholder {
-        color: #4A453F !important;
+        color: #4E392B !important;
       }
       #p07-visitor-ai-box button,
       #p07-studio-ai-panel button {
-        background: #EAE3D7 !important;
-        color: #141414 !important;
-        border: 1.5px solid #2A2622 !important;
+        background: #CFC0AA !important;
+        color: #24150E !important;
+        border: 1.5px solid #5C4332 !important;
         border-radius: 999px !important;
       }
       #p07-visitor-ai-box button:hover,
       #p07-studio-ai-panel button:hover {
-        background: #D1C9BC !important;
+        background: #B5A288 !important;
       }
       #p07-vis-ai-msgs > div,
       #p07-mgr-chat-logs > div,
       #p07-mgr-visitor-logs > div,
       #p07-mgr-garment-preview {
-        background: #D4CCC0 !important;
-        color: #141414 !important;
-        border: 1px solid #BDB4A6 !important;
+        background: #B5A288 !important;
+        color: #24150E !important;
+        border: 1px solid #8E785E !important;
+      }
+
+      /* ESPRESSO THEME OVERRIDES FOR 7I */
+      html.p07-dark #p07-visitor-ai-launcher {
+        background: #2A180F !important;
+        color: #EFE8E0 !important;
+        border: 1.5px solid #6B4735 !important;
+      }
+      html.p07-dark #p07-visitor-ai-box,
+      html.p07-dark #p07-studio-ai-panel {
+        background: #1E120C !important;
+        color: #EFE8E0 !important;
+        border: 1.5px solid #593A2A !important;
+      }
+      html.p07-dark #p07-visitor-ai-box div,
+      html.p07-dark #p07-visitor-ai-box span,
+      html.p07-dark #p07-visitor-ai-box p,
+      html.p07-dark #p07-visitor-ai-box h3,
+      html.p07-dark #p07-visitor-ai-box strong,
+      html.p07-dark #p07-studio-ai-panel div,
+      html.p07-dark #p07-studio-ai-panel span,
+      html.p07-dark #p07-studio-ai-panel p,
+      html.p07-dark #p07-studio-ai-panel h3,
+      html.p07-dark #p07-studio-ai-panel strong,
+      html.p07-dark #p07-studio-ai-panel label {
+        color: #EFE8E0 !important;
+      }
+      html.p07-dark #p07-visitor-ai-box input,
+      html.p07-dark #p07-studio-ai-panel input {
+        background: #2F1C12 !important;
+        color: #EFE8E0 !important;
+        border: 1px solid #6B4735 !important;
+      }
+      html.p07-dark #p07-visitor-ai-box input::placeholder,
+      html.p07-dark #p07-studio-ai-panel input::placeholder {
+        color: #B6A496 !important;
+      }
+      html.p07-dark #p07-visitor-ai-box button,
+      html.p07-dark #p07-studio-ai-panel button {
+        background: #321E14 !important;
+        color: #EFE8E0 !important;
+        border: 1px solid #6B4735 !important;
+      }
+      html.p07-dark #p07-vis-ai-msgs > div,
+      html.p07-dark #p07-mgr-chat-logs > div,
+      html.p07-dark #p07-mgr-visitor-logs > div,
+      html.p07-dark #p07-mgr-garment-preview {
+        background: #2A1910 !important;
+        color: #EFE8E0 !important;
+        border: 1px solid #4A2F21 !important;
+      }
+
+      /* MINIMAL DARK (MATERIAL 3) OVERRIDES FOR 7I */
+      html.p07-m3 #p07-visitor-ai-launcher {
+        background: #1E1E1E !important;
+        color: #E8E3DE !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      }
+      html.p07-m3 #p07-visitor-ai-box,
+      html.p07-m3 #p07-studio-ai-panel {
+        background: #181818 !important;
+        color: #E8E3DE !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      }
+      html.p07-m3 #p07-visitor-ai-box div,
+      html.p07-m3 #p07-visitor-ai-box span,
+      html.p07-m3 #p07-visitor-ai-box p,
+      html.p07-m3 #p07-visitor-ai-box h3,
+      html.p07-m3 #p07-visitor-ai-box strong,
+      html.p07-m3 #p07-studio-ai-panel div,
+      html.p07-m3 #p07-studio-ai-panel span,
+      html.p07-m3 #p07-studio-ai-panel p,
+      html.p07-m3 #p07-studio-ai-panel h3,
+      html.p07-m3 #p07-studio-ai-panel strong,
+      html.p07-m3 #p07-studio-ai-panel label {
+        color: #E8E3DE !important;
+      }
+      html.p07-m3 #p07-visitor-ai-box input,
+      html.p07-m3 #p07-studio-ai-panel input {
+        background: #242424 !important;
+        color: #F2EEE9 !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      }
+      html.p07-m3 #p07-visitor-ai-box input::placeholder,
+      html.p07-m3 #p07-studio-ai-panel input::placeholder {
+        color: #A5A09B !important;
+      }
+      html.p07-m3 #p07-visitor-ai-box button,
+      html.p07-m3 #p07-studio-ai-panel button {
+        background: #222222 !important;
+        color: #F2EEE9 !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      }
+      html.p07-m3 #p07-vis-ai-msgs > div,
+      html.p07-m3 #p07-mgr-chat-logs > div,
+      html.p07-m3 #p07-mgr-visitor-logs > div,
+      html.p07-m3 #p07-mgr-garment-preview {
+        background: #222222 !important;
+        color: #E8E3DE !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
       }
     `;
     document.head.appendChild(style);
@@ -121,14 +221,14 @@
     const box = document.createElement("div");
     box.id = "p07-visitor-ai-box";
     box.innerHTML = `
-      <div style="padding:12px 16px;border-bottom:1px solid #BDB4A6;display:flex;justify-content:space-between;align-items:center;">
+      <div style="padding:12px 16px;border-bottom:1px solid rgba(128,128,128,0.28);display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-family:Georgia,serif;font-size:15px;letter-spacing:0.14em;text-transform:uppercase;">7I</strong>
-        <button id="p07-vis-ai-close" type="button" style="border:none !important;font-size:16px;cursor:pointer;padding:2px 6px;">✕</button>
+        <button id="p07-vis-ai-close" type="button" style="border:none !important;background:transparent !important;font-size:16px;cursor:pointer;padding:2px 6px;">✕</button>
       </div>
       <div id="p07-vis-ai-msgs" style="padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px;min-height:200px;">
         <div style="padding:9px 12px;border-radius:12px;">Ask about pieces, sizes, or delivery.</div>
       </div>
-      <form id="p07-vis-ai-form" style="padding:10px;border-top:1px solid #BDB4A6;display:flex;gap:6px;">
+      <form id="p07-vis-ai-form" style="padding:10px;border-top:1px solid rgba(128,128,128,0.28);display:flex;gap:6px;">
         <input id="p07-vis-ai-input" type="text" placeholder="Message..." style="flex:1;padding:8px 13px;font-size:12px;outline:none;" />
         <button type="submit" style="padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer;">Send</button>
       </form>
@@ -147,7 +247,6 @@
     launcher.onclick = toggle7IBox;
     document.getElementById("p07-vis-ai-close").onclick = () => { box.style.display = "none"; };
 
-    // Merge any standalone 7I span/button in the hero with this 7I button
     document.querySelectorAll("button, span").forEach((el) => {
       if (el.id === "p07-visitor-ai-launcher" || el.closest("#p07-visitor-ai-box")) return;
       if ((el.textContent || "").trim() === "7I") {
@@ -296,12 +395,12 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
-          <div style="border:1px solid #BDB4A6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="border:1px solid rgba(128,128,128,0.3);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
             <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Add Clothes via 7I</strong>
             <div id="p07-mgr-chat-logs" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
             <div id="p07-mgr-garment-preview" style="display:none;padding:12px;border-radius:12px;font-size:12px;"></div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <label for="p07-mgr-ai-photo" style="border:1.5px solid #2A2622;border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;">+ Photo</label>
+              <label for="p07-mgr-ai-photo" style="border:1px solid rgba(128,128,128,0.45);border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;">+ Photo</label>
               <input id="p07-mgr-ai-photo" type="file" accept="image/*" style="display:none;" />
               <span id="p07-mgr-photo-name" style="font-size:11px;">No photo</span>
             </div>
@@ -311,7 +410,7 @@
             </div>
           </div>
 
-          <div style="border:1px solid #BDB4A6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="border:1px solid rgba(128,128,128,0.3);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
             <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Private Visitor 7I History</strong>
             <div id="p07-mgr-visitor-logs" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
               <div style="font-size:12px;">Loading...</div>

@@ -833,16 +833,17 @@ html.p07-dark .hero-3d-suit {
 
 
 
+
+
 <style id="p07-hide-mgr-style">
-  /* Completely hide the Studio entry button from the storefront */
+  /* Completely remove any Studio / Atelier entry button from the storefront */
   [data-p07-studio-origin] {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
     width: 0 !important;
     height: 0 !important;
-    position: fixed !important;
-    left: -9999px !important;
+    overflow: hidden !important;
     pointer-events: none !important;
   }
 
@@ -861,8 +862,14 @@ html.p07-dark .hero-3d-suit {
     -webkit-text-fill-color: #E8E3DE !important;
   }
 </style>
-<script>
+<script id="p07-hide-mgr-script">
 (function () {
+  function isInsideUnlockedStudio() {
+    return Array.from(document.querySelectorAll('button')).some((b) =>
+      (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
+    );
+  }
+
   function isStudioEntryButton(el) {
     if (!el || el.id === 'p07-bag-fab' || el.id === 'p07-visitor-ai-launcher') return false;
     if (
@@ -873,13 +880,11 @@ html.p07-dark .hero-3d-suit {
       el.closest('#p07-visitor-ai-box')
     ) return false;
 
-    const insideUnlockedStudio = Array.from(document.querySelectorAll('button')).some((b) =>
-      (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
-    );
-    if (insideUnlockedStudio) return false;
+    if (isInsideUnlockedStudio()) return false;
 
     const t = (el.textContent || '').trim().toLowerCase();
     const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+    const idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
 
     if (
       t.includes('studio') ||
@@ -888,17 +893,31 @@ html.p07-dark .hero-3d-suit {
       t === 'manager' ||
       t.includes('owner') ||
       aria.includes('studio') ||
-      aria.includes('atelier')
+      aria.includes('atelier') ||
+      idCls.includes('studio-btn') ||
+      idCls.includes('mgr-btn')
     ) {
       return true;
     }
 
-    if ((el.tagName === 'BUTTON' || el.tagName === 'A') && el.closest('header, section')) {
+    // Catch hero pill button under P07EN7IAL / FOR THE BETTER
+    if ((el.tagName === 'BUTTON' || el.tagName === 'A') && el.closest('header, section, main')) {
       const parentText = (el.parentElement?.textContent || '').toUpperCase();
-      if (parentText.includes('FOR THE BETTER') && !t.includes('SUMMON') && !t.includes('CURATED')) {
+      if (parentText.includes('FOR THE BETTER') && !t.includes('SUMMON') && !t.includes('CURATED') && !t.includes('BAG')) {
         return true;
       }
     }
+
+    // Catch any fixed bottom-right button sitting behind the Bag FAB
+    const cs = window.getComputedStyle ? getComputedStyle(el) : null;
+    if (cs && cs.position === 'fixed') {
+      const bottom = parseFloat(cs.bottom);
+      const right = parseFloat(cs.right);
+      if (!Number.isNaN(bottom) && !Number.isNaN(right) && bottom <= 40 && right <= 40) {
+        return true;
+      }
+    }
+
     return false;
   }
 
@@ -906,6 +925,10 @@ html.p07-dark .hero-3d-suit {
     document.querySelectorAll('button, a').forEach((el) => {
       if (isStudioEntryButton(el)) {
         el.setAttribute('data-p07-studio-origin', '1');
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('visibility', 'hidden', 'important');
+        el.style.setProperty('opacity', '0', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
       }
     });
   }
@@ -914,7 +937,9 @@ html.p07-dark .hero-3d-suit {
     hideStudioButtons();
     const originBtn = document.querySelector('[data-p07-studio-origin]');
     if (originBtn) {
+      originBtn.style.setProperty('display', 'inline-block', 'important');
       originBtn.click();
+      originBtn.style.setProperty('display', 'none', 'important');
     }
   };
 
