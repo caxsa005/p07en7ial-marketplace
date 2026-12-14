@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://p07en7ial.onrender.com/sitemap.xml
