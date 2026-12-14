@@ -13,28 +13,28 @@
     const style = document.createElement("style");
     style.id = "p07-ai-styles";
     style.textContent = `
-      /* Low-glare soft matte light panels with dark text across all themes */
+      /* Merged 7I + AI Button (Low-glare matte finish, black text) */
       #p07-visitor-ai-launcher {
         position: fixed;
         left: 18px;
         bottom: 18px;
         z-index: 9998;
-        background: #E8E2D8 !important;
+        background: #DCD4C6 !important;
         color: #141414 !important;
         border: 1.5px solid #2A2622 !important;
         border-radius: 999px !important;
         padding: 11px 18px;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 11px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 13px;
         font-weight: 700;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         cursor: pointer;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
       }
       #p07-visitor-ai-box,
       #p07-studio-ai-panel {
-        background: #EAE4DA !important;
+        background: #DFD8CC !important;
         color: #141414 !important;
         border: 1.5px solid #2A2622 !important;
       }
@@ -76,33 +76,33 @@
       }
       #p07-visitor-ai-box input,
       #p07-studio-ai-panel input {
-        background: #F4EFE6 !important;
+        background: #EAE3D7 !important;
         color: #141414 !important;
         border: 1.5px solid #2A2622 !important;
         border-radius: 999px !important;
       }
       #p07-visitor-ai-box input::placeholder,
       #p07-studio-ai-panel input::placeholder {
-        color: #524D47 !important;
+        color: #4A453F !important;
       }
       #p07-visitor-ai-box button,
       #p07-studio-ai-panel button {
-        background: #F4EFE6 !important;
+        background: #EAE3D7 !important;
         color: #141414 !important;
         border: 1.5px solid #2A2622 !important;
         border-radius: 999px !important;
       }
       #p07-visitor-ai-box button:hover,
       #p07-studio-ai-panel button:hover {
-        background: #DDD5C7 !important;
+        background: #D1C9BC !important;
       }
       #p07-vis-ai-msgs > div,
       #p07-mgr-chat-logs > div,
       #p07-mgr-visitor-logs > div,
       #p07-mgr-garment-preview {
-        background: #DFD8CC !important;
+        background: #D4CCC0 !important;
         color: #141414 !important;
-        border: 1px solid #C8BFB0 !important;
+        border: 1px solid #BDB4A6 !important;
       }
     `;
     document.head.appendChild(style);
@@ -115,19 +115,20 @@
     const launcher = document.createElement("button");
     launcher.id = "p07-visitor-ai-launcher";
     launcher.type = "button";
-    launcher.textContent = "✦ ASK AI";
+    launcher.textContent = "7I";
+    launcher.title = "7I";
 
     const box = document.createElement("div");
     box.id = "p07-visitor-ai-box";
     box.innerHTML = `
-      <div style="padding:12px 16px;border-bottom:1px solid #C8BFB0;display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">P07EN7IAL AI</strong>
+      <div style="padding:12px 16px;border-bottom:1px solid #BDB4A6;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-family:Georgia,serif;font-size:15px;letter-spacing:0.14em;text-transform:uppercase;">7I</strong>
         <button id="p07-vis-ai-close" type="button" style="border:none !important;font-size:16px;cursor:pointer;padding:2px 6px;">✕</button>
       </div>
       <div id="p07-vis-ai-msgs" style="padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px;min-height:200px;">
         <div style="padding:9px 12px;border-radius:12px;">Ask about pieces, sizes, or delivery.</div>
       </div>
-      <form id="p07-vis-ai-form" style="padding:10px;border-top:1px solid #C8BFB0;display:flex;gap:6px;">
+      <form id="p07-vis-ai-form" style="padding:10px;border-top:1px solid #BDB4A6;display:flex;gap:6px;">
         <input id="p07-vis-ai-input" type="text" placeholder="Message..." style="flex:1;padding:8px 13px;font-size:12px;outline:none;" />
         <button type="submit" style="padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer;">Send</button>
       </form>
@@ -139,8 +140,25 @@
     const formEl = document.getElementById("p07-vis-ai-form");
     const inputEl = document.getElementById("p07-vis-ai-input");
 
-    launcher.onclick = () => { box.style.display = box.style.display === "flex" ? "none" : "flex"; };
+    function toggle7IBox() {
+      box.style.display = box.style.display === "flex" ? "none" : "flex";
+    }
+
+    launcher.onclick = toggle7IBox;
     document.getElementById("p07-vis-ai-close").onclick = () => { box.style.display = "none"; };
+
+    // Merge any standalone 7I span/button in the hero with this 7I button
+    document.querySelectorAll("button, span").forEach((el) => {
+      if (el.id === "p07-visitor-ai-launcher" || el.closest("#p07-visitor-ai-box")) return;
+      if ((el.textContent || "").trim() === "7I") {
+        el.style.cursor = "pointer";
+        el.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggle7IBox();
+        };
+      }
+    });
 
     function appendVisitorBubble(text, isUser) {
       const bubble = document.createElement("div");
@@ -197,9 +215,9 @@
     aiTabBtn.id = "p07-studio-ai-tab";
     aiTabBtn.type = "button";
     aiTabBtn.className = anchorBtn.className;
-    aiTabBtn.textContent = "6. AI & INBOX";
+    aiTabBtn.textContent = "6. 7I AI & INBOX";
     aiTabBtn.style.cssText =
-      "background:#F4EFE6;color:#321E14;border:1px solid #D5C8B3;border-radius:999px;padding:12px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;";
+      "background:#E7DDD0;color:#321E14;border:1px solid #C6B69E;border-radius:999px;padding:12px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;";
 
     const viewBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
       (b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")
@@ -262,7 +280,7 @@
               (m) => `
             <div style="padding:10px;border-radius:12px;font-size:12px;">
               <div style="font-weight:700;">You: ${m.userMessage}</div>
-              <div style="white-space:pre-wrap;">AI: ${m.aiReply}</div>
+              <div style="white-space:pre-wrap;">7I: ${m.aiReply}</div>
             </div>`
             )
             .join("")
@@ -273,13 +291,13 @@
     function renderStudioAiPanel() {
       panel.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
-          <h3 style="margin:0;font-size:20px;font-weight:700;">Gemini AI &amp; Visitor Log</h3>
+          <h3 style="margin:0;font-size:20px;font-weight:700;">7I AI &amp; Visitor Log</h3>
           <button id="p07-ai-refresh-btn" type="button" style="padding:8px 14px;font-size:10px;font-weight:700;text-transform:uppercase;cursor:pointer;">Refresh</button>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
-          <div style="border:1px solid #C8BFB0;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
-            <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Add Clothes via AI</strong>
+          <div style="border:1px solid #BDB4A6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Add Clothes via 7I</strong>
             <div id="p07-mgr-chat-logs" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
             <div id="p07-mgr-garment-preview" style="display:none;padding:12px;border-radius:12px;font-size:12px;"></div>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -293,8 +311,8 @@
             </div>
           </div>
 
-          <div style="border:1px solid #C8BFB0;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
-            <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Private Visitor AI History</strong>
+          <div style="border:1px solid #BDB4A6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <strong style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">Private Visitor 7I History</strong>
             <div id="p07-mgr-visitor-logs" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
               <div style="font-size:12px;">Loading...</div>
             </div>
@@ -414,19 +432,19 @@
       panel.style.display = "block";
       Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
         if (b !== aiTabBtn && !(b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")) {
-          b.style.background = "#F4EFE6";
+          b.style.background = "#E7DDD0";
           b.style.color = "#321E14";
         }
       });
       aiTabBtn.style.background = "#321E14";
-      aiTabBtn.style.color = "#F4EFE6";
+      aiTabBtn.style.color = "#EFE8E0";
     });
 
     Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
       if (b === aiTabBtn) return;
       b.addEventListener("click", () => {
         panel.style.display = "none";
-        aiTabBtn.style.background = "#F4EFE6";
+        aiTabBtn.style.background = "#E7DDD0";
         aiTabBtn.style.color = "#321E14";
         if (b.id !== "p07-studio-dz-tab") {
           let sibling = panel.nextElementSibling;

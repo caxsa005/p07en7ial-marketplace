@@ -30,20 +30,34 @@
     const style = document.createElement("style");
     style.id = "p07-theme-styles";
     style.textContent = `
-      /* THEME 1: SOFTENED SAND (Low-glare warm matte panels instead of bright white) */
+      /* THEME 1: MATTE WARM SAND (Zero bright white glare on cards, concierge box, or previews) */
+      html:not(.p07-dark):not(.p07-m3),
+      html:not(.p07-dark):not(.p07-m3) body {
+        background-color: #E5DBC9 !important;
+        color: #321E14 !important;
+      }
       html:not(.p07-dark):not(.p07-m3) [class*="bg-white"],
       html:not(.p07-dark):not(.p07-m3) [class*="card"],
       html:not(.p07-dark):not(.p07-m3) [class*="panel"],
-      html:not(.p07-dark):not(.p07-m3) [class*="modal"] {
-        background-color: #F2ECE1 !important;
-        border-color: #DDD2C0 !important;
+      html:not(.p07-dark):not(.p07-m3) [class*="modal"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background:#fff"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background: #fff"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background:#FFF"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background: #FFF"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background:#FAF6F0"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background: #FAF6F0"],
+      html:not(.p07-dark):not(.p07-m3) [style*="background-color: rgb(255, 255, 255)"] {
+        background: #DDD1BE !important;
+        background-color: #DDD1BE !important;
+        border-color: #C8B9A1 !important;
+        color: #321E14 !important;
       }
 
-      /* THEME 2: DARK ESPRESSO */
+      /* THEME 2: DARK ESPRESSO (Eliminate all white/cream boxes including concierge card & Seal Preview) */
       html.p07-dark,
       html.p07-dark body {
-        background-color: #1C110B !important;
-        color: #F3EDE6 !important;
+        background-color: #1A0F0A !important;
+        color: #EFE8E0 !important;
       }
       html.p07-dark main,
       html.p07-dark section,
@@ -52,40 +66,44 @@
       html.p07-dark footer,
       html.p07-dark article,
       html.p07-dark aside,
+      html.p07-dark form,
       html.p07-dark [class*="bg-"],
       html.p07-dark [class*="card"],
       html.p07-dark [class*="modal"],
       html.p07-dark [class*="panel"],
-      html.p07-dark [class*="container"] {
-        background-color: #261710 !important;
-        color: #F3EDE6 !important;
+      html.p07-dark [class*="container"],
+      html.p07-dark div[style*="background"]:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-studio-ai-panel):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
+        background: #24150E !important;
+        background-color: #24150E !important;
+        color: #EFE8E0 !important;
         border-color: #462D20 !important;
       }
-      html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer) {
-        background-color: #1C110B !important;
-        color: #F3EDE6 !important;
+      html.p07-dark body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
+        background-color: #1A0F0A !important;
+        color: #EFE8E0 !important;
       }
       html.p07-dark h1, html.p07-dark h2, html.p07-dark h3, html.p07-dark h4,
       html.p07-dark p, html.p07-dark span, html.p07-dark label, html.p07-dark a,
-      html.p07-dark li, html.p07-dark td, html.p07-dark th, html.p07-dark div {
-        color: #F3EDE6 !important;
+      html.p07-dark li, html.p07-dark td, html.p07-dark th, html.p07-dark div, html.p07-dark strong {
+        color: #EFE8E0 !important;
       }
       html.p07-dark input, html.p07-dark select, html.p07-dark textarea {
-        background-color: #321E14 !important;
-        color: #F3EDE6 !important;
+        background-color: #301D13 !important;
+        color: #EFE8E0 !important;
         border: 1px solid #593A2A !important;
       }
-      html.p07-dark button {
-        background-color: #362116 !important;
-        color: #F3EDE6 !important;
+      html.p07-dark button:not(#p07-visitor-ai-launcher):not(#p07-bag-fab) {
+        background: #321E14 !important;
+        background-color: #321E14 !important;
+        color: #EFE8E0 !important;
         border: 1px solid #6B4735 !important;
       }
 
-      /* THEME 3: MATERIAL 3 MINIMAL DARK */
+      /* THEME 3: MATERIAL 3 MINIMAL DARK (Deep matte charcoal, soft white text, M3 underlines, zero white glare) */
       html.p07-m3,
       html.p07-m3 body {
         background-color: #121212 !important;
-        color: #ECE6E1 !important;
+        color: #E8E3DE !important;
         font-family: 'Roboto', system-ui, -apple-system, sans-serif !important;
       }
       html.p07-m3 main,
@@ -95,32 +113,35 @@
       html.p07-m3 footer,
       html.p07-m3 article,
       html.p07-m3 aside,
+      html.p07-m3 form,
       html.p07-m3 [class*="bg-"],
       html.p07-m3 [class*="card"],
       html.p07-m3 [class*="modal"],
       html.p07-m3 [class*="panel"],
-      html.p07-m3 [class*="container"] {
+      html.p07-m3 [class*="container"],
+      html.p07-m3 div[style*="background"]:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-studio-ai-panel):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
+        background: #181818 !important;
         background-color: #181818 !important;
-        color: #ECE6E1 !important;
+        color: #E8E3DE !important;
         border: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
         box-shadow: none !important;
       }
-      html.p07-m3 body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer) {
+      html.p07-m3 body > div:not(#p07-delivery-bar):not(#p07-theme-footer):not(#p07-visitor-ai-box):not(#p07-bag-drawer):not(#p07-bag-backdrop) {
         background-color: #121212 !important;
-        color: #ECE6E1 !important;
+        color: #E8E3DE !important;
       }
       html.p07-m3 h1, html.p07-m3 h2, html.p07-m3 h3 {
-        color: #F5F2EF !important;
+        color: #F2EEE9 !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
         padding-bottom: 6px !important;
       }
       html.p07-m3 h4, html.p07-m3 p, html.p07-m3 span, html.p07-m3 label,
-      html.p07-m3 li, html.p07-m3 td, html.p07-m3 th, html.p07-m3 div {
-        color: #ECE6E1 !important;
+      html.p07-m3 li, html.p07-m3 td, html.p07-m3 th, html.p07-m3 div, html.p07-m3 strong {
+        color: #E8E3DE !important;
       }
       html.p07-m3 a {
-        color: #F5F2EF !important;
+        color: #F2EEE9 !important;
         text-decoration: underline !important;
         text-underline-offset: 4px !important;
         text-decoration-thickness: 1.5px !important;
@@ -128,10 +149,10 @@
       html.p07-m3 input,
       html.p07-m3 select,
       html.p07-m3 textarea {
-        background-color: #1E1E1E !important;
-        color: #F5F2EF !important;
+        background-color: #1F1F1F !important;
+        color: #F2EEE9 !important;
         border: none !important;
-        border-bottom: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.48) !important;
         border-radius: 6px 6px 0 0 !important;
         outline: none !important;
       }
@@ -139,44 +160,45 @@
       html.p07-m3 select:focus,
       html.p07-m3 textarea:focus {
         border-bottom: 2px solid #FFFFFF !important;
-        background-color: #252525 !important;
+        background-color: #262626 !important;
       }
-      html.p07-m3 button {
+      html.p07-m3 button:not(#p07-visitor-ai-launcher):not(#p07-bag-fab) {
+        background: #1E1E1E !important;
         background-color: #1E1E1E !important;
-        color: #F5F2EF !important;
-        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: #F2EEE9 !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         border-radius: 999px !important;
         box-shadow: none !important;
       }
-      html.p07-m3 button:hover {
+      html.p07-m3 button:not(#p07-visitor-ai-launcher):not(#p07-bag-fab):hover {
         background-color: rgba(255, 255, 255, 0.1) !important;
         border-color: #FFFFFF !important;
       }
 
       /* Top Delivery Bar */
       #p07-delivery-bar {
-        background: #E8DFD0 !important;
-        border-bottom: 1px solid #D4C5AE !important;
+        background: #DCD0BD !important;
+        border-bottom: 1px solid #C6B69E !important;
         color: #321E14 !important;
       }
       #p07-delivery-bar #p07-zone-select {
-        background: #F4EFE6 !important;
+        background: #E7DDD0 !important;
         color: #321E14 !important;
-        border: 1px solid #D4C5AE !important;
+        border: 1px solid #C6B69E !important;
       }
       #p07-delivery-bar #p07-gps-btn {
         background: #321E14 !important;
-        color: #F4EFE6 !important;
+        color: #EFE8E0 !important;
         border: 1px solid #321E14 !important;
       }
       html.p07-dark #p07-delivery-bar {
-        background: #160D08 !important;
+        background: #140B07 !important;
         border-bottom: 1px solid #3D271C !important;
       }
       html.p07-dark #p07-delivery-bar #p07-zone-select,
       html.p07-dark #p07-delivery-bar #p07-gps-btn {
-        background: #2E1C13 !important;
-        color: #F3EDE6 !important;
+        background: #2B1A11 !important;
+        color: #EFE8E0 !important;
         border: 1px solid #593A2A !important;
       }
       html.p07-m3 #p07-delivery-bar {
@@ -184,19 +206,19 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
       }
 
-      /* Studio Delivery Panel (Low-glare matte surface) */
+      /* Studio Delivery Panel */
       #p07-studio-delivery-panel {
-        background: #EFE9DE;
+        background: #DDD1BE;
         border-radius: 24px;
         padding: 24px;
         margin-top: 20px;
-        border: 1px solid #DCD1BF;
+        border: 1px solid #C8B9A1;
         color: #321E14;
       }
       #p07-studio-delivery-panel .p07-dz-input {
-        background: #E7DFD1;
+        background: #E7DDD0;
         color: #321E14;
-        border: 1px solid #D5C8B3;
+        border: 1px solid #C6B69E;
         border-radius: 12px;
         padding: 10px 12px;
         font-size: 13px;
@@ -205,7 +227,7 @@
       }
       #p07-studio-delivery-panel .p07-dz-btn-primary {
         background: #321E14;
-        color: #F4EFE6;
+        color: #EFE8E0;
         border: none;
         border-radius: 999px;
         padding: 10px 20px;
@@ -216,9 +238,9 @@
         cursor: pointer;
       }
       #p07-studio-delivery-panel .p07-dz-btn-secondary {
-        background: #F4EFE6;
+        background: #E7DDD0;
         color: #321E14;
-        border: 1px solid #D4C5AE;
+        border: 1px solid #C6B69E;
         border-radius: 999px;
         padding: 10px 18px;
         font-size: 11px;
@@ -230,8 +252,8 @@
 
       /* Bottom 3-Theme Switcher */
       #p07-theme-footer {
-        background: #E8DFD0;
-        border-top: 1px solid #D4C5AE;
+        background: #DCD0BD;
+        border-top: 1px solid #C6B69E;
         padding: 22px 16px 28px;
         text-align: center;
         font-family: system-ui, -apple-system, sans-serif;
@@ -242,7 +264,7 @@
         padding: 4px;
         border-radius: 999px;
         border: 1px solid rgba(50, 30, 20, 0.25);
-        background: rgba(244, 239, 230, 0.7);
+        background: rgba(231, 221, 208, 0.75);
       }
       .p07-theme-pill {
         border-radius: 999px;
@@ -258,19 +280,19 @@
       }
       .p07-theme-pill.active {
         background: #321E14 !important;
-        color: #F4EFE6 !important;
+        color: #EFE8E0 !important;
       }
       html.p07-dark #p07-theme-footer {
-        background: #160D08 !important;
+        background: #140B07 !important;
         border-top: 1px solid #3D271C !important;
       }
       html.p07-dark .p07-theme-pills {
-        background: #261710 !important;
+        background: #24150E !important;
         border-color: #593A2A !important;
       }
       html.p07-dark .p07-theme-pill.active {
-        background: #E8DFD0 !important;
-        color: #1C110B !important;
+        background: #DDD1BE !important;
+        color: #1A0F0A !important;
       }
       html.p07-m3 #p07-theme-footer {
         background: #121212 !important;
@@ -281,7 +303,7 @@
         border: 1px solid rgba(255, 255, 255, 0.28) !important;
       }
       html.p07-m3 .p07-theme-pill.active {
-        background: #E6E1E5 !important;
+        background: #D6D1CC !important;
         color: #121212 !important;
       }
     `;
@@ -333,7 +355,7 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="p07-loc-label" style="font-weight:700;letter-spacing:0.1em;text-transform:uppercase;font-size:11px;">📍 AREA:</span>
         <span id="p07-loc-text" style="font-weight:600;">Detecting...</span>
-        <span id="p07-loc-badge" style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid #D4C5AE;">Checking...</span>
+        <span id="p07-loc-badge" style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid #C6B69E;">Checking...</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <select id="p07-zone-select" style="border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;"></select>
@@ -369,14 +391,14 @@
 
       if (result.deliverable) {
         badgeEl.textContent = `✓ ${result.label}`;
-        badgeEl.style.setProperty("background", isM3 ? "#1E1E1E" : isDark ? "#1B3829" : "#DCEBE2", "important");
-        badgeEl.style.setProperty("color", isM3 || isDark ? "#ECE6E1" : "#1B4D36", "important");
-        badgeEl.style.setProperty("border-color", isM3 ? "rgba(255,255,255,0.35)" : isDark ? "#2F5E46" : "#B0D0BE", "important");
+        badgeEl.style.setProperty("background", isM3 ? "#1E1E1E" : isDark ? "#1B3829" : "#D2E3D9", "important");
+        badgeEl.style.setProperty("color", isM3 || isDark ? "#E8E3DE" : "#1B4D36", "important");
+        badgeEl.style.setProperty("border-color", isM3 ? "rgba(255,255,255,0.35)" : isDark ? "#2F5E46" : "#A8C8B6", "important");
       } else {
         badgeEl.textContent = `✕ ${result.label}`;
-        badgeEl.style.setProperty("background", isM3 ? "#1E1E1E" : isDark ? "#4A1C1C" : "#F2DDDD", "important");
-        badgeEl.style.setProperty("color", isM3 || isDark ? "#ECE6E1" : "#8A2424", "important");
-        badgeEl.style.setProperty("border-color", isM3 ? "rgba(255,255,255,0.35)" : isDark ? "#732D2D" : "#DDB0B0", "important");
+        badgeEl.style.setProperty("background", isM3 ? "#1E1E1E" : isDark ? "#4A1C1C" : "#E8D2D2", "important");
+        badgeEl.style.setProperty("color", isM3 || isDark ? "#E8E3DE" : "#8A2424", "important");
+        badgeEl.style.setProperty("border-color", isM3 ? "rgba(255,255,255,0.35)" : isDark ? "#732D2D" : "#D2A4A4", "important");
       }
     }
 
@@ -454,7 +476,7 @@
       dzTabBtn.className = settingsBtn.className;
       dzTabBtn.textContent = "5. DELIVERY ZONES";
       dzTabBtn.style.cssText =
-        "background:#F4EFE6;color:#321E14;border:1px solid #D5C8B3;border-radius:999px;padding:12px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;";
+        "background:#E7DDD0;color:#321E14;border:1px solid #C6B69E;border-radius:999px;padding:12px 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;";
 
       const viewBtn = Array.from(tabBar.querySelectorAll("button")).find((b) =>
         (b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")
@@ -486,7 +508,7 @@
 
         draft.forEach((zone, idx) => {
           const row = document.createElement("div");
-          row.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center;padding:10px;border-radius:14px;border:1px solid #DCD1BF;";
+          row.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center;padding:10px;border-radius:14px;border:1px solid #C8B9A1;";
           row.innerHTML = `
             <input class="p07-dz-input" data-field="name" data-idx="${idx}" placeholder="Area" value="${(zone.name || "").replace(/"/g, "&quot;")}" />
             <input class="p07-dz-input" data-field="keywords" data-idx="${idx}" placeholder="Keywords" value="${(zone.keywords || []).join(", ").replace(/"/g, "&quot;")}" />
@@ -554,19 +576,19 @@
         panel.style.display = "block";
         Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
           if (b !== dzTabBtn && !(b.textContent || "").toUpperCase().includes("VIEW STOREFRONT")) {
-            b.style.background = "#F4EFE6";
+            b.style.background = "#E7DDD0";
             b.style.color = "#321E14";
           }
         });
         dzTabBtn.style.background = "#321E14";
-        dzTabBtn.style.color = "#F4EFE6";
+        dzTabBtn.style.color = "#EFE8E0";
       });
 
       Array.from(tabBar.querySelectorAll("button")).forEach((b) => {
         if (b === dzTabBtn) return;
         b.addEventListener("click", () => {
           panel.style.display = "none";
-          dzTabBtn.style.background = "#F4EFE6";
+          dzTabBtn.style.background = "#E7DDD0";
           dzTabBtn.style.color = "#321E14";
           let sibling = panel.nextElementSibling;
           while (sibling) {

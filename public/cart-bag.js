@@ -26,14 +26,15 @@
     const style = document.createElement("style");
     style.id = "p07-bag-styles";
     style.textContent = `
+      /* Bag button sits directly in front of the hidden Studio button */
       #p07-bag-fab {
         position: fixed;
         right: 18px;
         bottom: 18px;
         z-index: 9998;
         background: #321E14 !important;
-        color: #F4EFE6 !important;
-        border: 1.5px solid #D4C5AE !important;
+        color: #EFE8E0 !important;
+        border: 1.5px solid #C6B69E !important;
         border-radius: 999px !important;
         padding: 12px 20px;
         font-family: system-ui, -apple-system, sans-serif;
@@ -43,21 +44,22 @@
         text-transform: uppercase;
         cursor: pointer;
         box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+        user-select: none;
       }
       html.p07-dark #p07-bag-fab {
-        background: #3B2418 !important;
-        color: #F3EDE6 !important;
+        background: #321E14 !important;
+        color: #EFE8E0 !important;
         border-color: #6B4735 !important;
       }
       html.p07-m3 #p07-bag-fab {
         background: #1E1E1E !important;
-        color: #F5F2EF !important;
+        color: #F2EEE9 !important;
         border: 1px solid rgba(255, 255, 255, 0.35) !important;
       }
       #p07-bag-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.55);
+        background: rgba(0, 0, 0, 0.58);
         z-index: 9999;
         display: none;
       }
@@ -68,27 +70,27 @@
         bottom: 0;
         width: min(410px, 100vw);
         z-index: 10000;
-        background: #EFE9DE !important;
+        background: #DDD1BE !important;
         color: #321E14 !important;
-        border-left: 1px solid #DCD1BF;
+        border-left: 1px solid #C8B9A1;
         display: none;
         flex-direction: column;
         font-family: system-ui, -apple-system, sans-serif;
       }
       html.p07-dark #p07-bag-drawer {
-        background: #22140D !important;
-        color: #F3EDE6 !important;
+        background: #24150E !important;
+        color: #EFE8E0 !important;
         border-left: 1px solid #462D20 !important;
       }
       html.p07-m3 #p07-bag-drawer {
-        background: #161616 !important;
-        color: #ECE6E1 !important;
+        background: #181818 !important;
+        color: #E8E3DE !important;
         border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
       }
       .p07-add-bag-btn {
         margin-top: 8px;
         width: 100%;
-        background: #EFE9DE !important;
+        background: #DDD1BE !important;
         color: #321E14 !important;
         border: 1px solid #321E14 !important;
         border-radius: 999px !important;
@@ -101,17 +103,17 @@
       }
       .p07-add-bag-btn:hover {
         background: #321E14 !important;
-        color: #F4EFE6 !important;
+        color: #EFE8E0 !important;
       }
       html.p07-dark .p07-add-bag-btn {
         background: #2E1C13 !important;
-        color: #F3EDE6 !important;
+        color: #EFE8E0 !important;
         border: 1px solid #6B4735 !important;
       }
       html.p07-m3 .p07-add-bag-btn {
         background: #1E1E1E !important;
-        color: #F5F2EF !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        color: #F2EEE9 !important;
+        border: 1px solid rgba(255, 255, 255, 0.32) !important;
       }
     `;
     document.head.appendChild(style);
@@ -120,8 +122,7 @@
   function updateBagBadge() {
     const fab = document.getElementById("p07-bag-fab");
     if (fab) {
-      const count = totalCount();
-      fab.textContent = `🛍 BAG (${count})`;
+      fab.textContent = `🛍 BAG (${totalCount()})`;
     }
   }
 
@@ -161,7 +162,7 @@
     const actionButtons = Array.from(document.querySelectorAll("button")).filter((b) => {
       if (b.dataset.p07BagBound || b.closest("#p07-bag-drawer") || b.closest("#p07-bulk-uploader-card")) return false;
       const t = (b.textContent || "").trim().toLowerCase();
-      return t.includes("reserve") || t.includes("inquire") || t.includes("acquire");
+      return t.includes("summon") || t.includes("reserve") || t.includes("inquire") || t.includes("acquire");
     });
 
     actionButtons.forEach((reserveBtn) => {
@@ -182,7 +183,6 @@
         e.preventDefault();
         e.stopPropagation();
 
-        // Try reading any selected size pill inside the card
         let pickedSize = "";
         const activePill = Array.from(card.querySelectorAll("button, span")).find((el) => {
           const txt = (el.textContent || "").trim();
@@ -262,7 +262,7 @@
 
         <div id="p07-bag-status" style="font-size:12px;font-weight:600;min-height:16px;"></div>
 
-        <button id="p07-bag-submit" type="submit" style="background:#321E14;color:#F4EFE6;border:none;border-radius:999px;padding:12px 18px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;">
+        <button id="p07-bag-submit" type="submit" style="background:#321E14;color:#EFE8E0;border:none;border-radius:999px;padding:12px 18px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;">
           Place Multi-Item Order
         </button>
       </form>`
@@ -373,7 +373,41 @@
     const fab = document.createElement("button");
     fab.id = "p07-bag-fab";
     fab.type = "button";
-    fab.onclick = openBagDrawer;
+
+    // Single tap opens Bag; triple-tap or 750ms hold reveals/triggers the hidden Studio button behind Bag
+    let bagTapCount = 0;
+    let bagTapTimer = null;
+    let holdTimer = null;
+    let holdTriggered = false;
+
+    fab.addEventListener("pointerdown", () => {
+      holdTriggered = false;
+      holdTimer = setTimeout(() => {
+        holdTriggered = true;
+        closeBagDrawer();
+        if (window.P07OpenHiddenStudio) window.P07OpenHiddenStudio();
+      }, 750);
+    });
+    fab.addEventListener("pointerup", () => clearTimeout(holdTimer));
+    fab.addEventListener("pointerleave", () => clearTimeout(holdTimer));
+
+    fab.addEventListener("click", (e) => {
+      if (holdTriggered) {
+        e.preventDefault();
+        return;
+      }
+      bagTapCount++;
+      clearTimeout(bagTapTimer);
+      bagTapTimer = setTimeout(() => { bagTapCount = 0; }, 900);
+
+      if (bagTapCount >= 3) {
+        bagTapCount = 0;
+        closeBagDrawer();
+        if (window.P07OpenHiddenStudio) window.P07OpenHiddenStudio();
+        return;
+      }
+      openBagDrawer();
+    });
 
     const backdrop = document.createElement("div");
     backdrop.id = "p07-bag-backdrop";

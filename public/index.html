@@ -827,95 +827,112 @@ html.p07-dark .hero-3d-suit {
 
 
 
+
+
 <style id="p07-hide-mgr-style">
-  body:not(.p07-mgr-unlocked) [data-p07-mgr-trigger] {
-    display: none !important;
+  /* Hide original Studio / Atelier entry button from storefront */
+  [data-p07-studio-origin] {
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    width: 112px !important;
+    height: 42px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: 9997 !important;
+    overflow: hidden !important;
   }
-  /* Soften bright white panels across all themes */
-  .bg-white,
-  [style*="background:#fff"],
-  [style*="background: #fff"],
-  [style*="background:#FFF"],
-  [style*="background: #FFF"],
-  [style*="background-color:#fff"],
-  [style*="background-color: #fff"],
-  [style*="background-color: rgb(255, 255, 255)"] {
-    background-color: #F2ECE1 !important;
+
+  /* Fix bright browser autofill boxes on PIN & inputs */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #2B1A11 inset !important;
+    -webkit-text-fill-color: #EFE8E0 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+  html.p07-m3 input:-webkit-autofill,
+  html.p07-m3 input:-webkit-autofill:hover,
+  html.p07-m3 input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #1E1E1E inset !important;
+    -webkit-text-fill-color: #ECE6E1 !important;
   }
 </style>
 <script>
 (function () {
-  function tagManagerButtons() {
-    document.querySelectorAll('button, a').forEach((el) => {
-      if (
-        el.closest('#p07-studio-delivery-panel') ||
-        el.closest('#p07-studio-ai-panel') ||
-        el.closest('#p07-bulk-uploader-card') ||
-        el.closest('#p07-bag-drawer')
-      ) return;
-      const t = (el.textContent || '').trim().toLowerCase();
-      if (
-        t.includes('studio') ||
-        t === 'admin' ||
-        t === 'manager' ||
-        t.includes('atelier login') ||
-        t.includes('manager login') ||
-        t.includes('admin login') ||
-        t.includes('owner login')
-      ) {
-        el.setAttribute('data-p07-mgr-trigger', '1');
-      }
-    });
-  }
-
-  function unlockManager(openImmediately) {
-    document.body.classList.add('p07-mgr-unlocked');
-    sessionStorage.setItem('p07_mgr_revealed', '1');
-    tagManagerButtons();
-    if (openImmediately) {
-      const btn = document.querySelector('[data-p07-mgr-trigger]');
-      if (btn) btn.click();
-    }
-  }
-
-  window.P07UnlockManager = unlockManager;
-
-  document.addEventListener('DOMContentLoaded', () => {
-    tagManagerButtons();
+  function isStudioEntryButton(el) {
+    if (!el || el.id === 'p07-bag-fab' || el.id === 'p07-visitor-ai-launcher') return false;
     if (
-      sessionStorage.getItem('p07_mgr_revealed') === '1' ||
-      sessionStorage.getItem('p07_admin_pass') ||
-      location.hash === '#studio' ||
-      location.hash === '#manage' ||
-      new URLSearchParams(location.search).get('admin') === '1'
+      el.closest('#p07-studio-delivery-panel') ||
+      el.closest('#p07-studio-ai-panel') ||
+      el.closest('#p07-bulk-uploader-card') ||
+      el.closest('#p07-bag-drawer') ||
+      el.closest('#p07-visitor-ai-box')
+    ) return false;
+
+    const t = (el.textContent || '').trim().toLowerCase();
+    const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+    const cls = (el.className || '').toString().toLowerCase();
+
+    // Match the hero pill button under P07EN7IAL / FOR THE BETTER or any Studio/Atelier/Admin entry button
+    if (
+      t.includes('studio') ||
+      t.includes('atelier') ||
+      t === 'admin' ||
+      t === 'manager' ||
+      t.includes('owner') ||
+      aria.includes('studio') ||
+      aria.includes('atelier')
     ) {
-      unlockManager(location.hash === '#studio' || location.hash === '#manage');
+      // Do not hide headings/labels inside the unlocked Studio itself
+      if (el.closest('header') || el.closest('section') || el.closest('nav') || el.tagName === 'BUTTON' || el.tagName === 'A') {
+        const insideUnlockedStudio = Array.from(document.querySelectorAll('button')).some((b) =>
+          (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
+        );
+        if (!insideUnlockedStudio) return true;
+      }
     }
 
-    let taps = 0;
-    let tapTimer = null;
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('#p07-theme-footer') || e.target.closest('header') || e.target.closest('nav')) {
-        if (e.target.closest('button, input, select, a')) return;
-        taps++;
-        clearTimeout(tapTimer);
-        tapTimer = setTimeout(() => { taps = 0; }, 2000);
-        if (taps >= 5) {
-          taps = 0;
-          unlockManager(true);
-        }
+    // Also catch the hero pill button if its text was styled/blanked
+    if ((el.tagName === 'BUTTON' || el.tagName === 'A') && el.closest('header, section')) {
+      const parentText = (el.parentElement?.textContent || '').toUpperCase();
+      if (parentText.includes('FOR THE BETTER') && !t.includes('SUMMON') && !t.includes('CURATED')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function parkStudioButtonBehindBag() {
+    document.querySelectorAll('button, a').forEach((el) => {
+      if (isStudioEntryButton(el)) {
+        el.setAttribute('data-p07-studio-origin', '1');
       }
     });
-  });
+  }
 
+  window.P07OpenHiddenStudio = function () {
+    parkStudioButtonBehindBag();
+    const originBtn = document.querySelector('[data-p07-studio-origin]');
+    if (originBtn) {
+      originBtn.style.setProperty('pointer-events', 'auto', 'important');
+      originBtn.click();
+      setTimeout(() => {
+        originBtn.style.setProperty('pointer-events', 'none', 'important');
+      }, 150);
+    } else {
+      location.hash = '#studio';
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', parkStudioButtonBehindBag);
   document.addEventListener('keydown', (e) => {
     if ((e.altKey && e.key.toLowerCase() === 'm') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l')) {
       e.preventDefault();
-      unlockManager(true);
+      window.P07OpenHiddenStudio();
     }
   });
-
-  new MutationObserver(tagManagerButtons).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(parkStudioButtonBehindBag).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </head>
