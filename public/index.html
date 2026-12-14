@@ -837,9 +837,10 @@ html.p07-dark .hero-3d-suit {
 
 
 
+
+
 <style id="p07-hide-mgr-style">
-  [data-p07-studio-origin],
-  [data-p07-studio-wrapper] {
+  [data-p07-studio-origin] {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
@@ -872,6 +873,9 @@ html.p07-dark .hero-3d-suit {
     'p07-visitor-ai-launcher',
     'p07-visitor-ai-box',
     'p07-delivery-bar',
+    'p07-search-bar-wrap',
+    'p07-search-input',
+    'p07-search-clear',
     'p07-theme-footer'
   ]);
 
@@ -882,6 +886,7 @@ html.p07-dark .hero-3d-suit {
       el.closest('#p07-bag-drawer') ||
       el.closest('#p07-visitor-ai-box') ||
       el.closest('#p07-delivery-bar') ||
+      el.closest('#p07-search-bar-wrap') ||
       el.closest('#p07-theme-footer') ||
       el.closest('#p07-studio-delivery-panel') ||
       el.closest('#p07-studio-ai-panel') ||
@@ -889,111 +894,106 @@ html.p07-dark .hero-3d-suit {
     );
   }
 
-  function isInsideUnlockedStudio() {
+  function hasFixedAncestor(el) {
+    let cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (getComputedStyle(cur).position === 'fixed') return true;
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  window.P07IsStudioUnlocked = function () {
     return Array.from(document.querySelectorAll('button')).some((b) =>
       (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
     );
-  }
+  };
 
-  function hideElementAsStudioOrigin(el) {
+  function markAndHideStudioBtn(el) {
     if (!el || isProtected(el)) return;
-    const target = el.closest('button, a, [role="button"]') || el;
-    if (isProtected(target)) return;
+    const btn = el.closest('button, a, [role="button"]') || el;
+    if (isProtected(btn)) return;
 
-    target.setAttribute('data-p07-studio-origin', '1');
-    target.style.setProperty('display', 'none', 'important');
-    target.style.setProperty('visibility', 'hidden', 'important');
-    target.style.setProperty('opacity', '0', 'important');
-    target.style.setProperty('pointer-events', 'none', 'important');
-
-    // Also hide any small fixed wrapper container holding the icon button
-    const parent = target.parentElement;
-    if (parent && !isProtected(parent)) {
-      const pcs = getComputedStyle(parent);
-      const pr = parent.getBoundingClientRect();
-      if (pcs.position === 'fixed' && pr.width <= 140 && pr.height <= 140) {
-        parent.setAttribute('data-p07-studio-wrapper', '1');
-        parent.style.setProperty('display', 'none', 'important');
-      }
-    }
+    btn.setAttribute('data-p07-studio-origin', '1');
+    btn.style.setProperty('display', 'none', 'important');
+    btn.style.setProperty('visibility', 'hidden', 'important');
+    btn.style.setProperty('opacity', '0', 'important');
+    btn.style.setProperty('pointer-events', 'none', 'important');
   }
 
   function hideStudioButtons() {
-    if (isInsideUnlockedStudio()) return;
+    if (window.P07IsStudioUnlocked()) return;
 
-    // 1. Scan all fixed floating elements in the bottom-right corner
-    document.querySelectorAll('button, a, div, span').forEach((el) => {
+    document.querySelectorAll('button, a, [role="button"]').forEach((el) => {
       if (isProtected(el)) return;
-      const cs = getComputedStyle(el);
+      if (el.getAttribute('data-p07-studio-origin') === '1') {
+        markAndHideStudioBtn(el);
+        return;
+      }
+
       const rect = el.getBoundingClientRect();
       const t = (el.textContent || '').trim().toLowerCase();
+      const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+      const title = (el.getAttribute('title') || '').toLowerCase();
 
       if (
         t.includes('studio') ||
         t.includes('atelier') ||
         t === 'admin' ||
-        t === 'manager'
+        t === 'manager' ||
+        aria.includes('studio') ||
+        aria.includes('atelier') ||
+        title.includes('studio') ||
+        title.includes('atelier')
       ) {
-        hideElementAsStudioOrigin(el);
+        markAndHideStudioBtn(el);
         return;
       }
 
+      // Catch floating circular dial button in the bottom-right corner
       if (
-        cs.position === 'fixed' &&
+        hasFixedAncestor(el) &&
         rect.width > 0 &&
-        rect.width <= 140 &&
+        rect.width <= 160 &&
         rect.height > 0 &&
-        rect.height <= 140 &&
-        rect.right >= window.innerWidth - 180 &&
-        rect.bottom >= window.innerHeight - 160
+        rect.height <= 160 &&
+        rect.right >= window.innerWidth - 220 &&
+        rect.bottom >= window.innerHeight - 240
       ) {
-        hideElementAsStudioOrigin(el);
+        markAndHideStudioBtn(el);
       }
     });
-
-    // 2. Hit-test directly behind and just above the Bag button
-    const bag = document.getElementById('p07-bag-fab');
-    if (bag && document.elementsFromPoint) {
-      const r = bag.getBoundingClientRect();
-      const probePoints = [
-        [r.left + r.width / 2, r.top + r.height / 2],
-        [r.left + r.width / 2, Math.max(0, r.top - 10)],
-        [r.right - 12, Math.max(0, r.top - 10)]
-      ];
-      probePoints.forEach(([x, y]) => {
-        document.elementsFromPoint(x, y).forEach((hit) => {
-          if (isProtected(hit)) return;
-          const hr = hit.getBoundingClientRect();
-          if (hr.width > 0 && hr.width <= 140 && hr.height > 0 && hr.height <= 140) {
-            hideElementAsStudioOrigin(hit);
-          }
-        });
-      });
-    }
   }
 
   window.P07OpenHiddenStudio = function () {
     hideStudioButtons();
-    const wrapper = document.querySelector('[data-p07-studio-wrapper]');
-    const originBtn = document.querySelector('[data-p07-studio-origin]');
-    if (wrapper) wrapper.style.setProperty('display', 'block', 'important');
-    if (originBtn) {
+    const origins = Array.from(document.querySelectorAll('[data-p07-studio-origin="1"]'));
+    origins.forEach((originBtn) => {
       originBtn.style.setProperty('display', 'inline-flex', 'important');
-      originBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-      originBtn.style.setProperty('display', 'none', 'important');
-    }
-    if (wrapper) wrapper.style.setProperty('display', 'none', 'important');
+      originBtn.style.setProperty('visibility', 'visible', 'important');
+      originBtn.style.setProperty('opacity', '0', 'important');
+      originBtn.style.setProperty('pointer-events', 'auto', 'important');
+      originBtn.click();
+      setTimeout(() => markAndHideStudioBtn(originBtn), 80);
+    });
   };
 
   document.addEventListener('DOMContentLoaded', hideStudioButtons);
   window.addEventListener('load', hideStudioButtons);
+  setInterval(hideStudioButtons, 400);
 
-  document.addEventListener('keydown', (e) => {
-    if (e.altKey && (e.key.toLowerCase() === 'm' || e.code === 'KeyM')) {
-      e.preventDefault();
-      window.P07OpenHiddenStudio();
-    }
-  });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      const isM = e.code === 'KeyM' || (e.key || '').toLowerCase() === 'm' || e.key === 'µ';
+      if (e.altKey && isM) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.P07OpenHiddenStudio();
+      }
+    },
+    true
+  );
 
   new MutationObserver(hideStudioButtons).observe(document.documentElement, { childList: true, subtree: true });
 })();
@@ -1961,5 +1961,6 @@ html.p07-dark .hero-3d-suit {
   <script src="/bulk-uploader.js" defer></script>
   <script src="/gemini-assistant.js" defer></script>
   <script src="/cart-bag.js" defer></script>
+  <script src="/search-studio.js" defer></script>
 </body>
 </html>
