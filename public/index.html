@@ -829,21 +829,22 @@ html.p07-dark .hero-3d-suit {
 
 
 
+
+
 <style id="p07-hide-mgr-style">
-  /* Hide original Studio / Atelier entry button from storefront */
+  /* Completely hide the Studio entry button from the storefront */
   [data-p07-studio-origin] {
-    position: fixed !important;
-    right: 18px !important;
-    bottom: 18px !important;
-    width: 112px !important;
-    height: 42px !important;
+    display: none !important;
+    visibility: hidden !important;
     opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    position: fixed !important;
+    left: -9999px !important;
     pointer-events: none !important;
-    z-index: 9997 !important;
-    overflow: hidden !important;
   }
 
-  /* Fix bright browser autofill boxes on PIN & inputs */
+  /* Fix bright browser autofill boxes */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
@@ -855,7 +856,7 @@ html.p07-dark .hero-3d-suit {
   html.p07-m3 input:-webkit-autofill:hover,
   html.p07-m3 input:-webkit-autofill:focus {
     -webkit-box-shadow: 0 0 0 1000px #1E1E1E inset !important;
-    -webkit-text-fill-color: #ECE6E1 !important;
+    -webkit-text-fill-color: #E8E3DE !important;
   }
 </style>
 <script>
@@ -870,11 +871,14 @@ html.p07-dark .hero-3d-suit {
       el.closest('#p07-visitor-ai-box')
     ) return false;
 
+    const insideUnlockedStudio = Array.from(document.querySelectorAll('button')).some((b) =>
+      (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
+    );
+    if (insideUnlockedStudio) return false;
+
     const t = (el.textContent || '').trim().toLowerCase();
     const aria = (el.getAttribute('aria-label') || '').toLowerCase();
-    const cls = (el.className || '').toString().toLowerCase();
 
-    // Match the hero pill button under P07EN7IAL / FOR THE BETTER or any Studio/Atelier/Admin entry button
     if (
       t.includes('studio') ||
       t.includes('atelier') ||
@@ -884,16 +888,9 @@ html.p07-dark .hero-3d-suit {
       aria.includes('studio') ||
       aria.includes('atelier')
     ) {
-      // Do not hide headings/labels inside the unlocked Studio itself
-      if (el.closest('header') || el.closest('section') || el.closest('nav') || el.tagName === 'BUTTON' || el.tagName === 'A') {
-        const insideUnlockedStudio = Array.from(document.querySelectorAll('button')).some((b) =>
-          (b.textContent || '').toUpperCase().includes('VIEW STOREFRONT')
-        );
-        if (!insideUnlockedStudio) return true;
-      }
+      return true;
     }
 
-    // Also catch the hero pill button if its text was styled/blanked
     if ((el.tagName === 'BUTTON' || el.tagName === 'A') && el.closest('header, section')) {
       const parentText = (el.parentElement?.textContent || '').toUpperCase();
       if (parentText.includes('FOR THE BETTER') && !t.includes('SUMMON') && !t.includes('CURATED')) {
@@ -903,7 +900,7 @@ html.p07-dark .hero-3d-suit {
     return false;
   }
 
-  function parkStudioButtonBehindBag() {
+  function hideStudioButtons() {
     document.querySelectorAll('button, a').forEach((el) => {
       if (isStudioEntryButton(el)) {
         el.setAttribute('data-p07-studio-origin', '1');
@@ -912,27 +909,24 @@ html.p07-dark .hero-3d-suit {
   }
 
   window.P07OpenHiddenStudio = function () {
-    parkStudioButtonBehindBag();
+    hideStudioButtons();
     const originBtn = document.querySelector('[data-p07-studio-origin]');
     if (originBtn) {
-      originBtn.style.setProperty('pointer-events', 'auto', 'important');
       originBtn.click();
-      setTimeout(() => {
-        originBtn.style.setProperty('pointer-events', 'none', 'important');
-      }, 150);
-    } else {
-      location.hash = '#studio';
     }
   };
 
-  document.addEventListener('DOMContentLoaded', parkStudioButtonBehindBag);
+  document.addEventListener('DOMContentLoaded', hideStudioButtons);
+
+  // Open Studio exclusively with Alt + M
   document.addEventListener('keydown', (e) => {
-    if ((e.altKey && e.key.toLowerCase() === 'm') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l')) {
+    if (e.altKey && (e.key.toLowerCase() === 'm' || e.code === 'KeyM')) {
       e.preventDefault();
       window.P07OpenHiddenStudio();
     }
   });
-  new MutationObserver(parkStudioButtonBehindBag).observe(document.documentElement, { childList: true, subtree: true });
+
+  new MutationObserver(hideStudioButtons).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </head>

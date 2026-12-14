@@ -26,7 +26,6 @@
     const style = document.createElement("style");
     style.id = "p07-bag-styles";
     style.textContent = `
-      /* Bag button sits directly in front of the hidden Studio button */
       #p07-bag-fab {
         position: fixed;
         right: 18px;
@@ -373,41 +372,7 @@
     const fab = document.createElement("button");
     fab.id = "p07-bag-fab";
     fab.type = "button";
-
-    // Single tap opens Bag; triple-tap or 750ms hold reveals/triggers the hidden Studio button behind Bag
-    let bagTapCount = 0;
-    let bagTapTimer = null;
-    let holdTimer = null;
-    let holdTriggered = false;
-
-    fab.addEventListener("pointerdown", () => {
-      holdTriggered = false;
-      holdTimer = setTimeout(() => {
-        holdTriggered = true;
-        closeBagDrawer();
-        if (window.P07OpenHiddenStudio) window.P07OpenHiddenStudio();
-      }, 750);
-    });
-    fab.addEventListener("pointerup", () => clearTimeout(holdTimer));
-    fab.addEventListener("pointerleave", () => clearTimeout(holdTimer));
-
-    fab.addEventListener("click", (e) => {
-      if (holdTriggered) {
-        e.preventDefault();
-        return;
-      }
-      bagTapCount++;
-      clearTimeout(bagTapTimer);
-      bagTapTimer = setTimeout(() => { bagTapCount = 0; }, 900);
-
-      if (bagTapCount >= 3) {
-        bagTapCount = 0;
-        closeBagDrawer();
-        if (window.P07OpenHiddenStudio) window.P07OpenHiddenStudio();
-        return;
-      }
-      openBagDrawer();
-    });
+    fab.onclick = openBagDrawer;
 
     const backdrop = document.createElement("div");
     backdrop.id = "p07-bag-backdrop";
