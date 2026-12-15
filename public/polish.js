@@ -24,16 +24,16 @@
 
     /* ---- one split pill: 7I | BAG ---- */
     #p07-dock {
-      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%); z-index: 9998;
+      position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); left: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform-origin: right bottom; z-index: 9998;
       display: flex; align-items: stretch; border-radius: 999px; overflow: hidden;
       border: 1.5px solid rgba(60, 40, 28, 0.55);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
       animation: p07-dock-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     @keyframes p07-dock-in {
-      from { opacity: 0; transform: translateX(-50%) translateY(26px) scale(0.92); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(26px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     html #p07-dock > #p07-visitor-ai-launcher,
     html #p07-dock > #p07-bag-fab {
@@ -47,7 +47,7 @@
     html #p07-dock > button:hover { filter: brightness(1.07); }
     html #p07-dock > button:active { filter: brightness(0.93); }
     html #p07-visitor-ai-box {
-      left: 50% !important; transform: translateX(-50%);
+      left: auto !important; right: calc(16px + env(safe-area-inset-right, 0px)) !important; transform: none;
       bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     }
     body.p07-studio-open #p07-dock,
@@ -235,11 +235,36 @@
     })();
   }
 
+  /* ================= rename: Outfit Matcher -> Couture ================= */
+  const RE_TEST = /outfit\s*matcher/i;
+  const RE_ALL = /(?:7\s*I\s*)?outfit\s*matcher/gi;
+  function renameCouture() {
+    const nodes = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        const p = n.parentElement;
+        if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/i.test(p.tagName)) return NodeFilter.FILTER_REJECT;
+        return RE_TEST.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => { n.nodeValue = n.nodeValue.replace(RE_ALL, "Couture"); });
+    $$("[title], [aria-label], [placeholder]").forEach((el) => {
+      ["title", "aria-label", "placeholder"].forEach((a) => {
+        const v = el.getAttribute(a);
+        if (v && RE_TEST.test(v)) el.setAttribute(a, v.replace(RE_ALL, "Couture"));
+      });
+    });
+    const hdr = $("#p07-visitor-ai-box strong");
+    if (hdr && hdr.textContent.trim().toLowerCase() !== "couture") hdr.textContent = "Couture";
+  }
+
   /* ================= run ================= */
   function tick() {
     try {
       injectCss();
       mountDock();
+      renameCouture();
       scanReveal();
       document.body.classList.toggle("p07-studio-open", studioOpen());
     } catch (e) { console.warn("[p07-polish]", e); }
