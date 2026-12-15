@@ -557,7 +557,25 @@ Client detected location: ${locationText || 'Not specified'}.`;
 });
 
 // AI Description & Title Generator for Bulk Uploader (Manager PIN required)
-// P07 auto-pricing: online price (KES) + markup (+800 if under 1000, +2000 otherwise)
+// P07 auto-pricing v2: online price (KES) + markup (+800 if under 1000, +2000 otherwise)
+async function p07LookupOnlinePrice(apiKey, parts, useSearch) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+  const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2 } };
+  if (useSearch) body.tools = [{ google_search: {} }];
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error((data && data.error && data.error.message) || ('Gemini HTTP ' + r.status));
+  const text = ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || []).map(p => p.text || '').join('');
+  let n = NaN;
+  const j = text.match(/"online_price_kes"\s*:\s*"?([\d,\.]+)/i);
+  if (j) n = Number(j[1].replace(/,/g, ''));
+  if (!isFinite(n) || n <= 0) {
+    const k = text.match(/(?:KES|KSH|Ksh)\s*([\d,]+(?:\.\d+)?)/i);
+    if (k) n = Number(k[1].replace(/,/g, ''));
+  }
+  return Math.round(n);
+}
+
 app.post('/api/ai/price-garment', async (req, res) => {
   try {
     const { pin, title, category, imageBase64 } = req.body || {};
@@ -567,34 +585,27 @@ app.post('/api/ai/price-garment', async (req, res) => {
 
     const parts = [{ text:
       'Identify this ' + (category || 'clothing item') + ' from the photo (hint: "' + (title || '') + '"). ' +
-      'Search the web for what the same or the closest matching item sells for online (Jumia, Kilimall, AliExpress, Amazon, brand sites). ' +
-      'Give the typical current online price converted to Kenyan Shillings at the current exchange rate. ' +
+      'Find what the same or the closest matching item sells for online (Jumia, Kilimall, AliExpress, Amazon, brand sites). ' +
+      'If you cannot search, give your best estimate of its typical online retail price. ' +
+      'Convert to Kenyan Shillings at the current exchange rate. ' +
       'Return ONLY valid JSON, no markdown: {"online_price_kes": 1234}'
     }];
     const m = typeof imageBase64 === 'string' && imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
 
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0.2 }
-      })
-    });
-    const data = await r.json();
-    if (!r.ok) throw new Error((data && data.error && data.error.message) || 'Gemini price lookup failed');
-
-    const text = ((data.candidates && data.candidates[0] && data.candidates[0].content.parts) || []).map(p => p.text || '').join('');
-    const match = text.match(/\{[\s\S]*?\}/);
-    const base = match ? Math.round(Number(JSON.parse(match[0]).online_price_kes)) : NaN;
-    if (!isFinite(base) || base <= 0) return res.json({ ok: true, price: null });
+    let base = NaN, source = 'web', why = '';
+    try { base = await p07LookupOnlinePrice(apiKey, parts, true); }
+    catch (e) { why = e.message; console.error('[price] web lookup failed:', e.message); }
+    if (!isFinite(base) || base <= 0) {
+      try { base = await p07LookupOnlinePrice(apiKey, parts, false); source = 'estimate'; }
+      catch (e) { why = e.message; console.error('[price] estimate failed:', e.message); }
+    }
+    if (!isFinite(base) || base <= 0) return res.json({ ok: true, price: null, reason: why || 'No price returned' });
 
     const markup = base < 1000 ? 800 : 2000;
-    res.json({ ok: true, basePrice: base, markup, price: base + markup });
+    res.json({ ok: true, basePrice: base, markup, price: base + markup, source });
   } catch (err) {
+    console.error('[price] error:', err.message);
     res.status(500).json({ error: err.message });
   }
 });

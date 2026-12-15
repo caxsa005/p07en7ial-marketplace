@@ -295,18 +295,23 @@
                     const pd = await pr.json();
                     if (pr.ok && pd.ok && pd.price) {
                       item.price = String(pd.price);
-                      progressText.textContent = "Item " + (i + 1) + ": online KES " + pd.basePrice + " + " + pd.markup + " = KES " + pd.price;
+                      window.__p07Priced = (window.__p07Priced || 0) + 1;
+                      progressText.textContent = "Item " + (i + 1) + ": online KES " + pd.basePrice + " + " + pd.markup + " = KES " + pd.price + (pd.source === "estimate" ? " (estimate)" : "");
                     } else {
-                      progressText.textContent = "Item " + (i + 1) + ": no online price found, set it manually";
+                      window.__p07PriceFail = (window.__p07PriceFail || 0) + 1;
+                      window.__p07PriceWhy = pd.reason || pd.error || "no price returned";
                     }
-                  } catch (e) {}
+                  } catch (e) {
+                    window.__p07PriceFail = (window.__p07PriceFail || 0) + 1;
+                    window.__p07PriceWhy = e.message;
+                  }
             written++;
           }
           item.status = "pending";
           renderQueue();
         }
         progressBar.style.width = "100%";
-        progressText.textContent = `✓ ${written}/${targets.length} described & priced.`;
+        progressText.textContent = `✓ ${written}/${targets.length} described. Priced ${window.__p07Priced || 0}, no price ${window.__p07PriceFail || 0}` + (window.__p07PriceWhy ? " (" + window.__p07PriceWhy + ")" : ""); window.__p07Priced = 0; window.__p07PriceFail = 0; window.__p07PriceWhy = "";
       } finally {
         isBusy = false;
         aiDescBtn.disabled = false;
