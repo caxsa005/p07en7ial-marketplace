@@ -143,6 +143,7 @@
     const listEl = document.getElementById("p07-bulk-list");
     const summaryEl = document.getElementById("p07-bulk-summary");
     const startBtn = document.getElementById("p07-bulk-start");
+         document.getElementById("p07-bulk-def-stock").value = "1";
     const clearBtn = document.getElementById("p07-bulk-clear");
     const applyAllBtn = document.getElementById("p07-bulk-apply-all");
     const aiDescBtn = document.getElementById("p07-bulk-ai-desc");
@@ -288,13 +289,24 @@
             sessionStorage.setItem("p07_admin_pass", pin);
             if (data.title) item.title = data.title;
             if (data.description) item.description = data.description;
+                  item.stock = "1";
+                  try {
+                    const pr = await fetch("/api/ai/price-garment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, title: item.title, category: item.category, imageBase64: thumbBase64 }) });
+                    const pd = await pr.json();
+                    if (pr.ok && pd.ok && pd.price) {
+                      item.price = String(pd.price);
+                      progressText.textContent = "Item " + (i + 1) + ": online KES " + pd.basePrice + " + " + pd.markup + " = KES " + pd.price;
+                    } else {
+                      progressText.textContent = "Item " + (i + 1) + ": no online price found, set it manually";
+                    }
+                  } catch (e) {}
             written++;
           }
           item.status = "pending";
           renderQueue();
         }
         progressBar.style.width = "100%";
-        progressText.textContent = `✓ ${written}/${targets.length} described.`;
+        progressText.textContent = `✓ ${written}/${targets.length} described & priced.`;
       } finally {
         isBusy = false;
         aiDescBtn.disabled = false;

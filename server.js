@@ -557,6 +557,48 @@ Client detected location: ${locationText || 'Not specified'}.`;
 });
 
 // AI Description & Title Generator for Bulk Uploader (Manager PIN required)
+// P07 auto-pricing: online price (KES) + markup (+800 if under 1000, +2000 otherwise)
+app.post('/api/ai/price-garment', async (req, res) => {
+  try {
+    const { pin, title, category, imageBase64 } = req.body || {};
+    if (!isValidAdmin(pin)) return res.status(401).json({ error: 'Invalid Atelier PIN' });
+    const apiKey = (process.env.GEMINI_API_KEY || (dbCache.settings && dbCache.settings.geminiApiKey) || '').trim();
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not configured');
+
+    const parts = [{ text:
+      'Identify this ' + (category || 'clothing item') + ' from the photo (hint: "' + (title || '') + '"). ' +
+      'Search the web for what the same or the closest matching item sells for online (Jumia, Kilimall, AliExpress, Amazon, brand sites). ' +
+      'Give the typical current online price converted to Kenyan Shillings at the current exchange rate. ' +
+      'Return ONLY valid JSON, no markdown: {"online_price_kes": 1234}'
+    }];
+    const m = typeof imageBase64 === 'string' && imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+    if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.2 }
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error((data && data.error && data.error.message) || 'Gemini price lookup failed');
+
+    const text = ((data.candidates && data.candidates[0] && data.candidates[0].content.parts) || []).map(p => p.text || '').join('');
+    const match = text.match(/\{[\s\S]*?\}/);
+    const base = match ? Math.round(Number(JSON.parse(match[0]).online_price_kes)) : NaN;
+    if (!isFinite(base) || base <= 0) return res.json({ ok: true, price: null });
+
+    const markup = base < 1000 ? 800 : 2000;
+    res.json({ ok: true, basePrice: base, markup, price: base + markup });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/ai/describe-garment', async (req, res) => {
   try {
     const { pin, title, category, colors, imageBase64 } = req.body || {};
