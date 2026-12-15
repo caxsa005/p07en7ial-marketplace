@@ -650,6 +650,34 @@ Return ONLY valid JSON in this exact format with no markdown:
 });
 
 // Private Manager AI History Endpoint (Hidden from ordinary users)
+// P07: AI log text is rendered as HTML in the Studio, so escape it on the way out
+app.use('/api/ai/history', (req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const esc = (v) => typeof v === 'string' ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : v;
+  const clean = (arr) => (arr || []).map((e) => { const o = { ...e }; for (const k of ['location', 'userMessage', 'aiReply']) o[k] = esc(o[k]); return o; });
+  const orig = res.json.bind(res);
+  res.json = (body) => orig(body && body.visitorLogs ? { ...body, visitorLogs: clean(body.visitorLogs), managerLogs: clean(body.managerLogs) } : body);
+  next();
+});
+
+// P07: delete one AI log entry (by id) or a whole list (id = all)
+app.delete('/api/ai/history/:kind/:id', async (req, res) => {
+  const pin = req.headers['x-admin-pin'];
+  if (!isValidAdmin(pin)) return res.status(401).json({ error: 'Unauthorized' });
+  const key = req.params.kind === 'visitor' ? 'visitorLogs' : req.params.kind === 'manager' ? 'managerLogs' : null;
+  if (!key) return res.status(400).json({ error: 'Unknown log type' });
+  const list = aiHistoryCache[key] || [];
+  if (req.params.id === 'all') {
+    aiHistoryCache[key] = [];
+  } else {
+    const next = list.filter((e) => e.id !== req.params.id);
+    if (next.length === list.length) return res.status(404).json({ error: 'Entry not found' });
+    aiHistoryCache[key] = next;
+  }
+  await writeAiHistory(aiHistoryCache);
+  res.json({ ok: true });
+});
+
 app.get('/api/ai/history', (req, res) => {
   const pin = req.headers['x-admin-pin'];
   if (!isValidAdmin(pin)) {
