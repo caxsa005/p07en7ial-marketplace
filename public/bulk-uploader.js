@@ -74,11 +74,12 @@
     const colorsInput = findStudioControl(["AVAILABLE COLORS", "COLORS"], "input, textarea");
     const descInput = findStudioControl(["DESCRIPTION", "DETAILS"], "textarea, input");
 
-    const publishBtn = Array.from(document.querySelectorAll("button")).find((b) => {
-      if (b.closest("#p07-bulk-uploader-card") || b.closest("#p07-studio-ai-panel")) return false;
-      const t = (b.textContent || "").toUpperCase();
-      return t.includes("PUBLISH") && !t.includes("DELIVERY");
-    });
+    const findPublishBtn = () => Array.from(document.querySelectorAll("button")).find((b) => {
+  if (b.closest("#p07-bulk-uploader-card") || b.closest("#p07-studio-ai-panel") || b.closest("#p07-studio-delivery-panel")) return false;
+  if (b.disabled || !b.offsetParent) return false;
+  const t = (b.textContent || "").toUpperCase();
+  return t.includes("PUBLISH") && !t.includes("DELIVERY") && !t.includes("ALL");
+});
 
     const card = document.createElement("div");
     card.id = "p07-bulk-uploader-card";
@@ -310,7 +311,8 @@
     };
 
     startBtn.onclick = async () => {
-      if (isBusy || queue.length === 0 || !publishBtn) return;
+      if (isBusy || queue.length === 0) return;
+           if (!findPublishBtn()) { alert("Publish button not found. Open the Studio's 1. Upload tab so the form is visible, then try again."); return; }
       isBusy = true;
       startBtn.disabled = true;
       progressWrap.style.display = "block";
@@ -328,7 +330,16 @@
           progressText.textContent = `Publishing ${completed + 1}/${toProcess.length}...`;
 
           try {
-            if (titleInput) setNativeValue(titleInput, item.title);
+            const inBulk = (el) => el && !el.closest("#p07-bulk-uploader-card") && !el.closest("#p07-studio-ai-panel");
+                     const singleFileInput = Array.from(document.querySelectorAll("input[type='file']")).find(inBulk);
+                     const titleInput = findStudioControl(["PIECE TITLE", "TITLE"], "input");
+                     const categorySelect = findStudioControl(["CATEGORY"], "select, input");
+                     const priceInput = findStudioControl(["PRICE"], "input");
+                     const stockInput = findStudioControl(["PIECES AVAILABLE", "STOCK", "QUANTITY"], "input");
+                     const colorsInput = findStudioControl(["AVAILABLE COLORS", "COLORS"], "input, textarea");
+                     const descInput = findStudioControl(["DESCRIPTION", "DETAILS"], "textarea, input");
+                     if (!singleFileInput) throw new Error("Studio photo input not found");
+                     if (titleInput) setNativeValue(titleInput, item.title);
             if (categorySelect) setNativeValue(categorySelect, item.category);
             if (priceInput) setNativeValue(priceInput, String(item.price));
             if (stockInput) setNativeValue(stockInput, String(item.stock));
@@ -341,8 +352,8 @@
             singleFileInput.dispatchEvent(new Event("change", { bubbles: true }));
 
             await wait(550);
-            publishBtn.click();
-            await wait(1100);
+            const pb = findPublishBtn(); if (!pb) throw new Error("Publish button not found"); pb.click();
+            await wait(2200);
             item.status = "done";
             completed++;
           } catch (err) {
