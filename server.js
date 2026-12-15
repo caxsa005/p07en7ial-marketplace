@@ -557,9 +557,11 @@ Client detected location: ${locationText || 'Not specified'}.`;
 });
 
 // AI Description & Title Generator for Bulk Uploader (Manager PIN required)
-// P07 auto-pricing v2: online price (KES) + markup (+800 if under 1000, +2000 otherwise)
-async function p07LookupOnlinePrice(apiKey, parts, useSearch) {
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+// P07 auto-pricing v3: online price (KES) + markup (+800 if under 1000, +2000 otherwise), with model fallback
+const P07_PRICE_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(Boolean);
+
+async function p07LookupOnlinePrice(apiKey, parts, useSearch, model) {
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey;
   const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2 } };
   if (useSearch) body.tools = [{ google_search: {} }];
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -593,17 +595,25 @@ app.post('/api/ai/price-garment', async (req, res) => {
     const m = typeof imageBase64 === 'string' && imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (m) parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
 
-    let base = NaN, source = 'web', why = '';
-    try { base = await p07LookupOnlinePrice(apiKey, parts, true); }
-    catch (e) { why = e.message; console.error('[price] web lookup failed:', e.message); }
-    if (!isFinite(base) || base <= 0) {
-      try { base = await p07LookupOnlinePrice(apiKey, parts, false); source = 'estimate'; }
-      catch (e) { why = e.message; console.error('[price] estimate failed:', e.message); }
+    let base = NaN, source = 'web', usedModel = '';
+    const errors = [];
+    outer:
+    for (const model of P07_PRICE_MODELS) {
+      for (const useSearch of [true, false]) {
+        try {
+          const n = await p07LookupOnlinePrice(apiKey, parts, useSearch, model);
+          if (isFinite(n) && n > 0) { base = n; source = useSearch ? 'web' : 'estimate'; usedModel = model; break outer; }
+          errors.push(model + ': no price in reply');
+        } catch (e) {
+          errors.push(model + (useSearch ? ' (search)' : '') + ': ' + String(e.message).slice(0, 120));
+          console.error('[price]', model, useSearch ? 'search' : 'no-search', e.message);
+        }
+      }
     }
-    if (!isFinite(base) || base <= 0) return res.json({ ok: true, price: null, reason: why || 'No price returned' });
+    if (!isFinite(base) || base <= 0) return res.json({ ok: true, price: null, reason: errors.slice(-2).join(' | ') || 'No price returned' });
 
     const markup = base < 1000 ? 800 : 2000;
-    res.json({ ok: true, basePrice: base, markup, price: base + markup, source });
+    res.json({ ok: true, basePrice: base, markup, price: base + markup, source, model: usedModel });
   } catch (err) {
     console.error('[price] error:', err.message);
     res.status(500).json({ error: err.message });
