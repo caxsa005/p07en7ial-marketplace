@@ -207,12 +207,34 @@ async function writeAiHistory(history) {
 
 function isValidAdmin(pinOrPass) {
   const provided = String(pinOrPass || '').trim();
-  const validPin = String(dbCache.settings.adminPin || '0798');
-  const validPass = String(process.env.ADMIN_PASSWORD || '');
-  return provided === validPin || (validPass && provided === validPass);
+  const configuredPin = String(dbCache.settings.adminPin || '').trim();
+  const validPass = String(process.env.ADMIN_PASSWORD || '').trim();
+  // Accept configured Studio PIN, or ADMIN_PASSWORD env (if set). No hidden default bypass.
+  return (configuredPin && provided === configuredPin) || (validPass && provided === validPass);
 }
 
-async function callGemini({ systemPrompt, userText, imageBase64 }) {
+function getAdminPin(req) {
+  const h = (req.headers && (req.headers['x-admin-pin'] || req.headers['x-admin-password'])) || '';
+  const b = (req.body && (req.body.pin || req.body.password || req.body.adminPin)) || '';
+  return String(h || b || '').trim();
+}
+
+function requireAdmin(req, res) {
+  if (isValidAdmin(getAdminPin(req))) return true;
+  res.status(401).json({ error: 'Unauthorized' });
+  return false;
+}
+
+const P07_GEMINI_MODELS = [...new Set([
+  process.env.GEMINI_MODEL,
+  (dbCache.settings && dbCache.settings.geminiModel) || '',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-1.5-flash'
+].map(m => String(m || '').trim()).filter(Boolean))];
+
+async function callGemini({ systemPrompt, userText, imageBase64, temperature = 0.7 }) {
   const apiKey = (process.env.GEMINI_API_KEY || dbCache.settings.geminiApiKey || '').trim();
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured yet. Add it in Render Environment or Manager AI Settings.');
@@ -222,34 +244,43 @@ async function callGemini({ systemPrompt, userText, imageBase64 }) {
   if (userText) parts.push({ text: userText });
 
   if (imageBase64 && typeof imageBase64 === 'string') {
-    const match = imageBase64.match(/^data:(image\/[a-zA-Z0-9+]+);base64,(.+)$/);
+    const match = imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (match) {
-      parts.push({
-        inlineData: {
-          mimeType: match[1],
-          data: match[2]
-        }
-      });
+      parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
     }
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: 'user', parts }],
-      generationConfig: { temperature: 0.7 }
-    })
-  });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data?.error?.message || 'Gemini API request failed');
+  const errors = [];
+  const models = P07_GEMINI_MODELS.length ? P07_GEMINI_MODELS : ['gemini-2.5-flash'];
+  for (const model of models) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature }
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        const msg = data?.error?.message || ('Gemini HTTP ' + response.status);
+        errors.push(model + ': ' + msg);
+        // try next model on model-not-found / unavailable / deprecated / 404/429/5xx
+        if ([400,404,408,429,500,502,503,504].includes(response.status) || /not found|unsupported|deprecated|retired|unavailable/i.test(msg)) continue;
+        throw new Error(msg);
+      }
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+      if (text) return text;
+      errors.push(model + ': empty response');
+    } catch (e) {
+      errors.push(model + ': ' + String(e.message || e).slice(0, 160));
+      continue;
+    }
   }
-
-  return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+  throw new Error('Gemini request failed. ' + errors.slice(-2).join(' | '));
 }
 
 app.get('/api/storage-status', (req, res) => {
@@ -273,13 +304,14 @@ app.get('/api/state', (req, res) => {
 // Verify admin PIN
 app.post('/api/auth', (req, res) => {
   if (isValidAdmin(req.body.pin)) {
-    return res.json({ ok: true, adminPin: dbCache.settings.adminPin });
+    return res.json({ ok: true });
   }
   res.status(401).json({ ok: false, error: 'Invalid Atelier PIN' });
 });
 
-// Upload image to Supabase Cloud Storage
+// Upload image to Supabase Cloud Storage (PIN required)
 app.post('/api/upload', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   try {
     const { imageData, filename } = req.body;
     const matches = imageData.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
@@ -309,8 +341,9 @@ app.post('/api/upload', async (req, res) => {
   }
 });
 
-// Create or update product
+// Create or update product (PIN required)
 app.post('/api/products', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   const item = req.body;
   if (item.featured) {
     dbCache.products.forEach((p) => { p.featured = false; });
@@ -326,20 +359,26 @@ app.post('/api/products', async (req, res) => {
   res.json({ ok: true, products: dbCache.products });
 });
 
-// Delete product
+// Delete product (PIN required)
 app.delete('/api/products/:id', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   dbCache.products = dbCache.products.filter((p) => p.id !== req.params.id);
   await writeDB(dbCache);
   res.json({ ok: true, products: dbCache.products });
 });
 
-// Update marketplace settings
+// Update marketplace settings (PIN required)
 app.post('/api/settings', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   const incoming = { ...req.body };
-  if (!incoming.adminPin) delete incoming.adminPin;
+  // never allow blank pin to wipe the configured PIN
+  if (!String(incoming.adminPin || '').trim()) delete incoming.adminPin;
+  else incoming.adminPin = String(incoming.adminPin).trim();
+  if (!String(incoming.geminiApiKey || '').trim()) delete incoming.geminiApiKey;
   dbCache.settings = { ...dbCache.settings, ...incoming };
   await writeDB(dbCache);
-  res.json({ ok: true, settings: dbCache.settings });
+  const { adminPin, geminiApiKey, ...safeSettings } = dbCache.settings;
+  res.json({ ok: true, settings: safeSettings });
 });
 
 
@@ -396,8 +435,9 @@ app.post('/api/reservations', async (req, res) => {
   res.json({ ok: true, order });
 });
 
-// Confirm reservation & decrement stock
+// Confirm reservation & decrement stock (PIN required)
 app.post('/api/reservations/:id/confirm', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   const order = dbCache.reservations.find((r) => r.id === req.params.id);
   if (order && order.status !== 'Confirmed') {
     order.status = 'Confirmed';
@@ -428,10 +468,7 @@ app.get('/api/delivery-zones', (req, res) => {
 });
 
 app.post('/api/delivery-zones', async (req, res) => {
-  const providedPass = req.headers['x-admin-password'] || (req.body && req.body.password);
-  if (!isValidAdmin(providedPass)) {
-    return res.status(401).json({ error: 'Invalid admin password' });
-  }
+  if (!requireAdmin(req, res)) return;
   const zones = req.body && req.body.zones;
   if (!Array.isArray(zones)) {
     return res.status(400).json({ error: 'Invalid zones payload' });
@@ -557,11 +594,9 @@ Client detected location: ${locationText || 'Not specified'}.`;
 });
 
 // AI Description & Title Generator for Bulk Uploader (Manager PIN required)
-// P07 auto-pricing v3: online price (KES) + markup (+800 if under 1000, +2000 otherwise), with model fallback
-const P07_PRICE_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].filter(Boolean);
-
+// P07 auto-pricing: online price (KES) + markup (+800 if under 1000, +2000 otherwise), with model fallback
 async function p07LookupOnlinePrice(apiKey, parts, useSearch, model) {
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey;
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
   const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2 } };
   if (useSearch) body.tools = [{ google_search: {} }];
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -597,8 +632,9 @@ app.post('/api/ai/price-garment', async (req, res) => {
 
     let base = NaN, source = 'web', usedModel = '';
     const errors = [];
+    const models = (P07_GEMINI_MODELS && P07_GEMINI_MODELS.length ? P07_GEMINI_MODELS : ['gemini-2.5-flash']);
     outer:
-    for (const model of P07_PRICE_MODELS) {
+    for (const model of models) {
       for (const useSearch of [true, false]) {
         try {
           const n = await p07LookupOnlinePrice(apiKey, parts, useSearch, model);
@@ -650,11 +686,17 @@ Return ONLY valid JSON in this exact format with no markdown:
 });
 
 // Private Manager AI History Endpoint (Hidden from ordinary users)
-// P07: AI log text is rendered as HTML in the Studio, so escape it on the way out
+// P07: escape any user/AI text rendered in Studio HTML (defense in depth)
 app.use('/api/ai/history', (req, res, next) => {
   if (req.method !== 'GET') return next();
-  const esc = (v) => typeof v === 'string' ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : v;
-  const clean = (arr) => (arr || []).map((e) => { const o = { ...e }; for (const k of ['location', 'userMessage', 'aiReply']) o[k] = esc(o[k]); return o; });
+  const esc = (v) => typeof v === 'string'
+    ? v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+    : v;
+  const clean = (arr) => (arr || []).map((e) => {
+    const o = { ...e };
+    for (const k of ['location', 'userMessage', 'aiReply']) o[k] = esc(o[k]);
+    return o;
+  });
   const orig = res.json.bind(res);
   res.json = (body) => orig(body && body.visitorLogs ? { ...body, visitorLogs: clean(body.visitorLogs), managerLogs: clean(body.managerLogs) } : body);
   next();
@@ -662,8 +704,7 @@ app.use('/api/ai/history', (req, res, next) => {
 
 // P07: delete one AI log entry (by id) or a whole list (id = all)
 app.delete('/api/ai/history/:kind/:id', async (req, res) => {
-  const pin = req.headers['x-admin-pin'];
-  if (!isValidAdmin(pin)) return res.status(401).json({ error: 'Unauthorized' });
+  if (!requireAdmin(req, res)) return;
   const key = req.params.kind === 'visitor' ? 'visitorLogs' : req.params.kind === 'manager' ? 'managerLogs' : null;
   if (!key) return res.status(400).json({ error: 'Unknown log type' });
   const list = aiHistoryCache[key] || [];
@@ -679,10 +720,7 @@ app.delete('/api/ai/history/:kind/:id', async (req, res) => {
 });
 
 app.get('/api/ai/history', (req, res) => {
-  const pin = req.headers['x-admin-pin'];
-  if (!isValidAdmin(pin)) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
+  if (!requireAdmin(req, res)) return;
   res.json({
     visitorLogs: aiHistoryCache.visitorLogs || [],
     managerLogs: aiHistoryCache.managerLogs || []
@@ -690,13 +728,60 @@ app.get('/api/ai/history', (req, res) => {
 });
 
 app.delete('/api/ai/history', async (req, res) => {
-  const pin = req.headers['x-admin-pin'];
-  if (!isValidAdmin(pin)) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
+  if (!requireAdmin(req, res)) return;
   aiHistoryCache = { visitorLogs: [], managerLogs: [] };
   await writeAiHistory(aiHistoryCache);
   res.json({ ok: true });
+});
+
+// Backup export (PIN required) - products/orders/settings/zones/ai history
+app.get('/api/admin/backup', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    app: 'P07EN7IAL',
+    settings: dbCache.settings || {},
+    products: dbCache.products || [],
+    reservations: dbCache.reservations || [],
+    deliveryZones: zonesCache || [],
+    aiHistory: aiHistoryCache || { visitorLogs: [], managerLogs: [] },
+    pageEdits: dbCache.pageEdits || {}
+  };
+  const name = `p07en7ial-backup-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.json`;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+  res.send(JSON.stringify(payload, null, 2));
+});
+
+// Reservations CSV export (PIN required)
+app.get('/api/admin/reservations.csv', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const rows = (dbCache.reservations || []).map((r) => {
+    const items = Array.isArray(r.items) && r.items.length ? r.items : [{ productId: r.productId, title: r.productTitle, quantity: r.quantity, size: r.size, color: r.color, price: r.totalAmount }];
+    const itemText = items.map(it => `${Number(it.quantity)||1}x ${it.title||''}${it.size?` (${it.size})`:''}${it.color?` [${it.color}]`:''}`).join(' | ');
+    return {
+      id: r.id || '',
+      createdAt: r.createdAt || '',
+      status: r.status || '',
+      customerName: r.customerName || r.clientName || '',
+      customerPhone: r.customerPhone || r.clientPhone || '',
+      deliveryZone: r.deliveryZone || '',
+      deliveryFee: r.deliveryFee || '',
+      totalAmount: r.totalAmount ?? '',
+      notes: r.notes || '',
+      items: itemText
+    };
+  });
+  const cols = ['id','createdAt','status','customerName','customerPhone','deliveryZone','deliveryFee','totalAmount','notes','items'];
+  const esc = (v) => {
+    const str = String(v ?? '');
+    return /[",\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+  };
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c])).join(','))].join('\n');
+  const name = `p07en7ial-reservations-${new Date().toISOString().slice(0,10)}.csv`;
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+  res.send(csv);
 });
 
 
@@ -712,6 +797,7 @@ app.get('/api/page-edits', async (req, res) => {
 });
 
 app.post('/api/page-edits', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   dbCache.pageEdits = { ...(dbCache.pageEdits || {}), ...(req.body || {}) };
   await writeDB(dbCache);
   if (supabase) {
