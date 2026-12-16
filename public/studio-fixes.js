@@ -229,6 +229,60 @@
     });
   }
 
+    /* ============ 6. Security and backup (Settings tab) ============ */
+  function mountSecurityBlock() {
+    if (byId("p07-security-box")) return;
+    const tab = byId("tab-settings");
+    if (!tab) return;
+    const box = document.createElement("div");
+    box.id = "p07-security-box";
+    box.style.cssText = "margin:18px 0;padding-top:14px;border-top:1px solid rgba(128,128,128,0.3);display:flex;flex-direction:column;gap:10px;max-width:560px;";
+    box.innerHTML =
+      '<strong style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;">Security and backup</strong>' +
+      '<div><label class="field-label">Current PIN or password</label><input id="p07-sec-cur" class="sand-input" type="password" autocomplete="off" /></div>' +
+      '<div><label class="field-label">New PIN (at least 6 characters)</label><input id="p07-sec-new" class="sand-input" type="password" autocomplete="off" /></div>' +
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><button id="p07-sec-save" type="button" class="btn-dark">Change PIN</button><button id="p07-backup-btn" type="button" class="btn-dark">Download backup</button><span id="p07-sec-status" style="font-size:12px;font-weight:600;"></span></div>';
+    tab.appendChild(box);
+
+    byId("p07-sec-save").onclick = async () => {
+      const st = byId("p07-sec-status");
+      const cur = byId("p07-sec-cur").value.trim();
+      const nw = byId("p07-sec-new").value.trim();
+      if (nw.length < 6) { st.textContent = "New PIN must be at least 6 characters."; return; }
+      st.textContent = "Saving...";
+      try {
+        const r = await fetch("/api/admin/change-pin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-pin": cur },
+          body: JSON.stringify({ current: cur, newPin: nw })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+        sessionStorage.setItem("p07_admin_pass", nw);
+        byId("p07-sec-cur").value = ""; byId("p07-sec-new").value = "";
+        st.textContent = "✓ PIN changed. The old PIN no longer works.";
+      } catch (e) { st.textContent = "Could not change: " + e.message; }
+    };
+
+    byId("p07-backup-btn").onclick = async () => {
+      const st = byId("p07-sec-status");
+      const pin = adminPin() || prompt("Studio PIN:") || "";
+      if (!pin) return;
+      st.textContent = "Preparing backup...";
+      try {
+        const r = await fetch("/api/admin/backup", { headers: { "x-admin-pin": pin } });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const blob = await r.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "p07-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        st.textContent = "✓ Backup downloaded. It contains client details, so store it safely.";
+      } catch (e) { st.textContent = "Backup failed: " + e.message; }
+    };
+  }
+
   /* ============ 5. Deletable AI history ============ */
   const refreshAi = () => { const b = byId("p07-ai-refresh-btn"); if (b) b.click(); };
   async function deleteHistory(kind, id, pinIn) {
@@ -302,6 +356,7 @@
       watchWorkspace();
       mountConcierge();
       mountSettingsBlock();
+      mountSecurityBlock();
       decorateAI();
       enhanceOrderLinks();
     } catch (e) { console.warn("[p07-fixes]", e); }
