@@ -1733,7 +1733,7 @@ html.p07-dark .hero-3d-suit {
         return `
           <article class="garment-card zoom-node visible">
             <div class="garment-media">
-              <img src="${item.image}" alt="${item.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22500%22><rect width=%22400%22 height=%22500%22 fill=%22%23DFCEB2%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%233B2314%22 font-family=%22serif%22 font-size=%2228%22>P07EN7IAL</text></svg>'" />
+              <img loading="lazy" decoding="async" src="${item.image}" alt="${item.title}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22500%22><rect width=%22400%22 height=%22500%22 fill=%22%23DFCEB2%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%233B2314%22 font-family=%22serif%22 font-size=%2228%22>P07EN7IAL</text></svg>'" />
               <span class="scarcity-badge ${soldOut ? 'sold-out' : ''}">${badgeText}</span>
             </div>
             <div class="garment-body">
@@ -2125,5 +2125,7 @@ html.p07-dark .hero-3d-suit {
  <script src="/single-ai.js" defer></script>
  <script src="/studio-fixes.js" defer></script>
  <script src="/polish.js" defer></script>
+ <script src="/hero-mannequin.js" defer></script>
+ <script src="/storefront-extras.js" defer></script>
 </body>
 </html>

@@ -18,11 +18,32 @@
     return Object.assign({}, init || {}, { headers });
   }
 
+    // shrink big photos before upload (max 1600px, JPEG 84%)
+  function loadImage(src) {
+    return new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = src; });
+  }
+  async function shrinkUpload(init) {
+    try {
+      const b = JSON.parse(init.body);
+      if (!b || typeof b.imageData !== "string" || b.imageData.length < 600000) return init;
+      const img = await loadImage(b.imageData);
+      const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * s);
+      c.height = Math.round(img.naturalHeight * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL("image/jpeg", 0.84);
+      if (out.length < b.imageData.length) { b.imageData = out; return Object.assign({}, init, { body: JSON.stringify(b) }); }
+    } catch (e) {}
+    return init;
+  }
+
   window.fetch = async function (input, init) {
     const path = pathOf(input);
     if (!path.startsWith("/api/")) return origFetch(input, init);
     const method = String((init && init.method) || (typeof input !== "string" && input.method) || "GET").toUpperCase();
     const pin = sessionStorage.getItem(KEY) || "";
+    if (path === "/api/upload" && method === "POST" && init && typeof init.body === "string") init = await shrinkUpload(init);
     let res = await origFetch(input, pin ? withAuth(input, init, pin) : init);
 
     // remember the PIN after a successful Studio login
