@@ -66,6 +66,12 @@
         if (res.status === 401) sessionStorage.removeItem(KEY);
       }
     }
+    if (path === "/api/reservations/batch" && method === "POST" && res.ok) {
+      res.clone().json().then((data) => {
+        let rq = {}; try { rq = JSON.parse(init.body); } catch (e) {}
+        window.dispatchEvent(new CustomEvent("p07-order-placed", { detail: { order: data.order, request: rq } }));
+      }).catch(() => {});
+    }
     return res;
   };
 })();
