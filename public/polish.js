@@ -255,8 +255,42 @@
         if (v && RE_TEST.test(v)) el.setAttribute(a, v.replace(RE_ALL, "Couture"));
       });
     });
-    const hdr = $("#p07-visitor-ai-box strong");
-    if (hdr && hdr.textContent.trim().toLowerCase() !== "couture") hdr.textContent = "Couture";
+    renameCornerButton();
+  }
+
+  /* ============ bottom-left floating button -> Couture ============ */
+  function relabel(el, label) {
+    if ((el.textContent || "").trim().toLowerCase() === label.toLowerCase()) return;
+    const texts = [];
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) if (w.currentNode.nodeValue.trim()) texts.push(w.currentNode);
+    if (!texts.length) return;
+    texts[0].nodeValue = label;
+    texts.slice(1).forEach((t) => (t.nodeValue = ""));
+    el.title = label;
+    el.setAttribute("aria-label", label);
+  }
+  function renameCornerButton() {
+    if (document.body.classList.contains("p07-studio-open")) return;
+    const probes = [[30, 30], [48, 44], [70, 36], [44, 64], [90, 44]];
+    const seen = new Set();
+    probes.forEach(([dx, dy]) => {
+      document.elementsFromPoint(dx, innerHeight - dy).forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        if (el.closest("#p07-dock, #p07-visitor-ai-box, #p07-trail, #p07-bag-drawer, #admin-workspace")) return;
+        let node = el, fixed = null;
+        while (node && node !== document.body) {
+          if (getComputedStyle(node).position === "fixed") { fixed = node; break; }
+          node = node.parentElement;
+        }
+        if (!fixed) return;
+        const r = fixed.getBoundingClientRect();
+        if (r.width > 170 || r.height > 100) return;          // small floating buttons only
+        if (fixed.id && /^p07-(search|delivery|theme)/.test(fixed.id)) return;
+        relabel(fixed, "Couture");
+      });
+    });
   }
 
   /* ================= run ================= */
